@@ -50,6 +50,10 @@ content:
                 label: YouTube video link
                 description: Optional. Its views show on the thumbnail and add to the total, updated weekly.
                 type: string
+              - name: channel
+                label: Client's YouTube channel
+                description: Optional. Links the thumbnail to that client's review; same format as in Client reviews.
+                type: string
 
   - name: reviews
     label: Client reviews
@@ -97,14 +101,6 @@ content:
         label: Title
         type: string
         required: true
-      - name: image
-        label: Showcase image
-        type: image
-        required: true
-      - name: imageAlt
-        label: Image description
-        type: string
-        required: true
       - name: styles
         label: Styles and prices
         type: object
@@ -115,6 +111,11 @@ content:
           - name: name
             label: Style
             type: string
+            required: true
+          - name: image
+            label: Example image
+            description: Transparent background works best; the character is shown above its prices.
+            type: image
             required: true
           - name: head
             label: Head price

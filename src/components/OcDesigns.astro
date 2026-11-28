@@ -13,10 +13,17 @@ const sizes = ["head", "half", "full"] as const;
 
 <section id="oc-designs">
     <SectionTitle title={designs.title} />
-    <img class="showcase" src={withBase(designs.image)} alt={designs.imageAlt} width="1600" height="900" loading="lazy" decoding="async" />
     <div class="styles">
         {designs.styles.map((style) => (
             <div class="style">
+                <img
+                    src={withBase(style.image)}
+                    alt={`Original character drawn in the ${style.name.toLowerCase()} style`}
+                    width="514"
+                    height="648"
+                    loading="lazy"
+                    decoding="async"
+                />
                 <h3 class="style-name">{style.name}</h3>
                 <dl>
                     {sizes.map((size) => (
@@ -33,16 +40,17 @@ const sizes = ["head", "half", "full"] as const;
 </section>
 
 <style>
-    .showcase {
-        margin: 1.5rem auto 0;
+    .styles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem 2rem;
+        margin-block: 1.5rem 1rem;
     }
 
-    .styles {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 1rem 4rem;
-        margin-block: 1rem;
+    .style img {
+        width: min(100%, 300px);
+        margin-inline: auto;
+        mask-image: linear-gradient(to bottom, black 85%, transparent);
     }
 
     dl {

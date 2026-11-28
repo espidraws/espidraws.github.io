@@ -8,7 +8,7 @@ import ThumbnailTiers from "../components/ThumbnailTiers.astro";
 import TotalViews from "../components/TotalViews.astro";
 import Layout from "../layouts/Layout.astro";
 import { withBase } from "../lib/url";
-import { formatCount, loadYouTubeStats } from "../lib/youtube";
+import { formatCount, getChannelIdFromUrl, loadYouTubeStats } from "../lib/youtube";
 
 const site = (await getEntry("site", "main"))?.data.content;
 const ocDesigns = (await getEntry("ocDesigns", "main"))?.data.content;
@@ -26,7 +26,7 @@ const stats = await loadYouTubeStats(
 
 const reviewsByChannelId = new Map(
     reviews.flatMap((review) => {
-        const channelId = stats.getChannel(review.channel)?.id;
+        const channelId = getChannelIdFromUrl(review.channel) ?? stats.getChannel(review.channel)?.id;
         return channelId ? [[channelId, review] as const] : [];
     }),
 );
@@ -35,16 +35,17 @@ const tiersWithVideoInfo = tiers.map((tier) => ({
     ...tier,
     items: tier.items.map((thumbnail) => {
         const video = stats.getVideo(thumbnail.video);
-        const channel = video ? stats.getChannel(video.channelId) : undefined;
-        const review = video ? reviewsByChannelId.get(video.channelId) : undefined;
+        const channelId = getChannelIdFromUrl(thumbnail.channel) ?? video?.channelId;
+        const channel = channelId ? stats.getChannel(channelId) : undefined;
+        const review = channelId ? reviewsByChannelId.get(channelId) : undefined;
         return {
             title: video?.title ?? thumbnail.title,
             image: withBase(thumbnail.image),
             videoUrl: thumbnail.video || undefined,
             views: video ? formatCount(video.views) : undefined,
             likes: video?.likes === undefined ? undefined : formatCount(video.likes),
-            channelName: channel?.title,
-            channelAvatar: channel?.avatar,
+            channelName: channel?.title ?? review?.name,
+            channelAvatar: channel?.avatar ?? (review ? withBase(review.avatar) : undefined),
             review: review ? { name: review.name, quote: review.quote } : undefined,
         };
     }),

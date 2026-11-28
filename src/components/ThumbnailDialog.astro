@@ -43,7 +43,8 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
 <script>
     import type { ThumbnailCard, ThumbnailTier } from "../lib/thumbnail-card";
 
-    const SIMILAR_COUNT = 4;
+    const SIMILAR_COUNT_WITH_REVIEW = 4;
+    const SIMILAR_COUNT_WITHOUT_REVIEW = 6;
     const MOTION_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -59,7 +60,8 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
     }
 
     function getFollowingCards(tier: ThumbnailTier, index: number): { card: ThumbnailCard; index: number }[] {
-        const count = Math.min(SIMILAR_COUNT, tier.items.length - 1);
+        const wanted = tier.items[index].review ? SIMILAR_COUNT_WITH_REVIEW : SIMILAR_COUNT_WITHOUT_REVIEW;
+        const count = Math.min(wanted, tier.items.length - 1);
         return Array.from({ length: count }, (_, offset) => {
             const followingIndex = (index + offset + 1) % tier.items.length;
             return { card: tier.items[followingIndex], index: followingIndex };
@@ -332,7 +334,8 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         width: 72px;
         height: 72px;
         flex-shrink: 0;
-        border-radius: 50%;
+        border-radius: 12px;
+        object-fit: cover;
     }
 
     .title {

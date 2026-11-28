@@ -41,6 +41,10 @@ export function getVideoId(videoUrl: string | undefined): string | undefined {
     return videoUrl?.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)?.[1];
 }
 
+export function getChannelIdFromUrl(channel: string | undefined): string | undefined {
+    return channel?.match(/UC[\w-]{22}/)?.[0];
+}
+
 function getChannelKey(channel: string | undefined): string | undefined {
     const trimmed = channel?.trim();
     if (!trimmed) {

@@ -40,11 +40,10 @@ const ocDesigns = defineCollection({
     schema: z.object({
         content: z.object({
             title: z.string(),
-            image: z.string(),
-            imageAlt: z.string(),
             styles: z.array(
                 z.object({
                     name: z.string(),
+                    image: z.string(),
                     head: z.string(),
                     half: z.string(),
                     full: z.string(),
@@ -69,6 +68,7 @@ const thumbnails = defineCollection({
                             title: z.string(),
                             image: z.string(),
                             video: z.string().optional(),
+                            channel: z.string().optional(),
                         }),
                     ),
                 }),

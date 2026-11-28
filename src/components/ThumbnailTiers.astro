@@ -47,6 +47,14 @@ const { copy, tiers } = Astro.props;
         margin-top: 1.5rem;
     }
 
+    /* The tilted carousel frame is a stacking context; lift the text above its glow. */
+    .price,
+    .label,
+    .deal {
+        position: relative;
+        z-index: 2;
+    }
+
     .price {
         margin: 0 0 0.5rem;
         font-size: clamp(1.8rem, 3.5vw, 2.4rem);
