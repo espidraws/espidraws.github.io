@@ -243,7 +243,7 @@ content:
     fields:
       - name: items
         label: Images
-        description: Upload anything, in any size and order. Only these images are shown in the full character gallery.
+        description: Upload anything, in any size and order. The characters of the carousel are added to the gallery automatically, after these.
         type: object
         list:
           collapsible:

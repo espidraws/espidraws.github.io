@@ -158,16 +158,29 @@ export async function loadCharacterStyles() {
 }
 
 export async function loadCharacterGallery() {
-    const characters = await loadGalleryCharacters();
+    const uploads = (await loadGalleryCharacters()).map(({ item, trimmed }) => ({
+        title: item.title ?? "",
+        source: item.image,
+        trimmed,
+    }));
+    const fromCarousel = (await loadCarouselCharacters()).flatMap(({ character, trimmed }) =>
+        CHARACTER_TYPES.map((type, typeIndex) => ({
+            title: character.name ?? "",
+            source: character[type],
+            trimmed: trimmed[typeIndex],
+        })).reverse(),
+    );
+    const uploadedSources = new Set(uploads.map((upload) => upload.source));
+    const drawings = [...uploads, ...fromCarousel.filter((drawing) => !uploadedSources.has(drawing.source))];
     const group: CardGroup = {
         id: "characters-gallery",
         label: "Characters",
         shape: "free",
-        items: characters.map(({ item, trimmed }) => ({ title: item.title ?? "", image: getImageUrl(item.image, trimmed) })),
+        items: drawings.map(({ title, source, trimmed }) => ({ title, image: getImageUrl(source, trimmed) })),
     };
     const ratios = await Promise.all(
-        characters.map(({ item, trimmed }) =>
-            trimmed ? trimmed.region.width / trimmed.region.height : getImageRatio(item.image),
+        drawings.map(({ source, trimmed }) =>
+            trimmed ? trimmed.region.width / trimmed.region.height : getImageRatio(source),
         ),
     );
     return { group, ratios };

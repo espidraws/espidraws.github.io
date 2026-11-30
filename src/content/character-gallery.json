@@ -1,13 +1,3 @@
 {
-  "items": [
-    {
-      "image": "/uploads/characters/rendered.webp"
-    },
-    {
-      "image": "/uploads/characters/flat.webp"
-    },
-    {
-      "image": "/uploads/characters/sketch.webp"
-    }
-  ]
+  "items": []
 }

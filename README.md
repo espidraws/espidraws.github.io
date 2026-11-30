@@ -22,6 +22,7 @@ Every save is a commit; the site updates about two minutes later.
 - **Gallery thumbnail:** upload the image and choose its type.
 - **Carousel character:** upload its three versions; the three columns change together.
 - **Gallery character:** upload any image, in any size and order.
+- Everything in a carousel also appears in its gallery.
 - **Client review:** write the name, YouTube channel and review. The avatar and subscribers come from YouTube, and the
   review also shows on that client's thumbnails. Reviews are not imported from YT Jobs; add new ones here.
 
