@@ -7,9 +7,10 @@ import type { CardGroup } from "../lib/gallery-card";
 
 interface Props {
     group: CardGroup;
+    hasControls?: boolean;
 }
 
-const { group } = Astro.props;
+const { group, hasControls = true } = Astro.props;
 const hasGlow = group.shape === "landscape";
 const maxTilt = group.shape === "portrait" ? 40 : undefined;
 ---
@@ -36,9 +37,13 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
                 </button>
             ))}
         </div>
-        <div class="swiper-button-prev"></div>
-        <div class="swiper-pagination"></div>
-        <div class="swiper-button-next"></div>
+        {hasControls && (
+            <>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-pagination"></div>
+                <div class="swiper-button-next"></div>
+            </>
+        )}
     </div>
 </div>
 
@@ -87,8 +92,13 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
 
     // Only the leader reacts to the keyboard and autoplay; otherwise each carousel would advance all the others.
     function syncCarousels(container: HTMLElement) {
+        const counter = container.querySelector<HTMLElement>("[data-sync-counter]");
         const frames = [...container.querySelectorAll<HTMLElement>("[data-carousel-frame]")];
         const swipers = frames.map((frame, position) => createSwiper(frame, position === 0));
+        const [leader] = swipers;
+        if (!leader) {
+            return;
+        }
         swipers.forEach((swiper) => {
             swiper.on("slideChange", () => {
                 swipers
@@ -96,8 +106,15 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
                     .forEach((other) => other.slideTo(swiper.activeIndex));
             });
         });
-        container.addEventListener("pointerenter", () => swipers[0]?.autoplay.stop());
-        container.addEventListener("pointerleave", () => swipers[0]?.autoplay.start());
+        leader.on("slideChange", () => {
+            if (counter) {
+                counter.textContent = `${leader.activeIndex + 1} / ${leader.slides.length}`;
+            }
+        });
+        container.querySelector("[data-sync-previous]")?.addEventListener("click", () => leader.slidePrev());
+        container.querySelector("[data-sync-next]")?.addEventListener("click", () => leader.slideNext());
+        container.addEventListener("pointerenter", () => leader.autoplay.stop());
+        container.addEventListener("pointerleave", () => leader.autoplay.start());
     }
 
     document.querySelectorAll<HTMLElement>("[data-carousel-frame]").forEach((frame) => {
@@ -153,8 +170,9 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
     }
 
     .portrait .carousel img {
-        aspect-ratio: 4 / 5;
+        aspect-ratio: 9 / 10;
         object-fit: contain;
+        object-position: bottom;
     }
 
     .portrait .swiper-slide {

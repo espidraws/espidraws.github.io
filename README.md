@@ -25,7 +25,7 @@ Every save is a commit; the site updates about two minutes later.
 - **Client review:** write the name, YouTube channel and review. The avatar and subscribers come from YouTube, and the
   review also shows on that client's thumbnails. Reviews are not imported from YT Jobs; add new ones here.
 
-Images live in `public/uploads/`. Thumbnails should be 1280×720 and characters portrait (4:5).
+Images live in `public/uploads/`. Thumbnails should be 1280×720. The empty space around transparent characters is cropped.
 
 ## Working on the code
 

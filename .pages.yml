@@ -203,7 +203,7 @@ content:
     fields:
       - name: characters
         label: Characters
-        description: Each character needs its three versions. The three columns of the main page change together. Use portrait 4:5 images with the same size and pose; a transparent background works best.
+        description: Each character needs its three versions. The three columns of the main page change together. Upload the three with the same canvas and pose, on a transparent background; the empty space around the character is cropped automatically.
         type: object
         list:
           collapsible:

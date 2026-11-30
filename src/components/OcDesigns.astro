@@ -12,23 +12,34 @@ interface Props {
 }
 
 const { title, styles, notes } = Astro.props;
+const characterCount = styles[0]?.group.items.length ?? 0;
+const hasControls = characterCount > 1;
 ---
 
 <section id="oc-designs">
     <SectionTitle title={title} />
     <div class="styles" data-carousel-sync>
-        {styles.map(({ group, prices }) => (
-            <div class="style">
-                {group.items.length > 0 && <Carousel group={group} />}
-                <h3 class="style-name">{group.label}</h3>
-                <dl>
-                    {Object.entries(prices).map(([size, price]) => (
-                        <div class="row">
-                            <dt>{size}</dt>
-                            <dd>{price}</dd>
-                        </div>
-                    ))}
-                </dl>
+        {hasControls && (
+            <>
+                <p class="counter" data-sync-counter>1 / {characterCount}</p>
+                <button class="arrow previous" type="button" data-sync-previous aria-label="Previous character">&#10094;</button>
+                <button class="arrow next" type="button" data-sync-next aria-label="Next character">&#10095;</button>
+            </>
+        )}
+        {styles.map(({ group, prices }, index) => (
+            <div class="style" style={`grid-column: ${index + 2}`}>
+                {characterCount > 0 && <Carousel group={group} hasControls={false} />}
+                <div class="prices">
+                    <h3 class="style-name">{group.label}</h3>
+                    <dl>
+                        {Object.entries(prices).map(([size, price]) => (
+                            <div class="row">
+                                <dt>{size}</dt>
+                                <dd>{price}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
             </div>
         ))}
     </div>
@@ -41,34 +52,84 @@ const { title, styles, notes } = Astro.props;
 <style>
     .styles {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 2rem;
+        grid-template-columns: 2.5rem repeat(3, minmax(0, 1fr)) 2.5rem;
+        grid-template-rows: auto auto 1fr;
+        column-gap: clamp(0.4rem, 2vw, 1.5rem);
         margin-block: 1.5rem 1rem;
     }
 
+    .counter {
+        grid-area: 1 / 1 / auto / -1;
+        justify-self: center;
+        margin: 0 0 0.75rem;
+        padding: 0.15rem 0.7rem;
+        border-radius: 999px;
+        background: rgb(0 0 0 / 0.75);
+        font-family: var(--font-body);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .arrow {
+        z-index: 2;
+        grid-row: 2;
+        align-self: center;
+        padding: 0.75rem 0;
+        border: 0;
+        background: none;
+        color: var(--text);
+        font-size: 2rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .arrow:hover,
+    .arrow:focus-visible {
+        color: var(--blue);
+    }
+
+    .previous {
+        grid-column: 1;
+    }
+
+    .next {
+        grid-column: 5;
+    }
+
     .style {
-        width: min(100%, 320px);
-        margin-inline: auto;
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: 2 / span 2;
+    }
+
+    .style :global(.carousel-frame) {
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .prices {
+        grid-row: 2;
+    }
+
+    .style-name {
+        margin: 0.8rem 0 0.4rem;
+        text-align: center;
+        font-size: clamp(0.85rem, 3.6vw, 2.8rem);
+        font-weight: 900;
+        text-transform: uppercase;
+        text-decoration: underline;
     }
 
     dl {
         margin: 0;
     }
 
-    .style-name {
-        margin: 0.8rem 0 0.4rem;
-        text-align: center;
-        font-size: clamp(2rem, 4vw, 2.8rem);
-        font-weight: 900;
-        text-transform: uppercase;
-        text-decoration: underline;
-    }
-
     .row {
         display: flex;
+        flex-wrap: wrap;
         justify-content: center;
-        gap: 0.4rem;
-        font-size: 1.3rem;
+        gap: 0 0.4rem;
+        font-size: clamp(0.8rem, 2.4vw, 1.3rem);
         font-weight: 900;
     }
 
@@ -91,5 +152,11 @@ const { title, styles, notes } = Astro.props;
         font-style: italic;
         font-weight: 900;
         text-align: center;
+    }
+
+    @media (width < 800px) {
+        .styles {
+            grid-template-columns: 1.5rem repeat(3, minmax(0, 1fr)) 1.5rem;
+        }
     }
 </style>

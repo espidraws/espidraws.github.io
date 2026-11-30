@@ -2,6 +2,7 @@ import { getEntry, type CollectionEntry } from "astro:content";
 import { CHARACTER_TYPES, THUMBNAIL_TYPES } from "./artwork-types";
 import type { CardGroup, GalleryCard } from "./gallery-card";
 import { getImageRatio } from "./image-ratio";
+import { trimTogether, type TrimmedImage } from "./trimmed-images";
 import { withBase } from "./url";
 import { formatCount, getVideoId, loadYouTubeStats, type YouTubeStats } from "./youtube";
 
@@ -106,18 +107,50 @@ export async function loadThumbnails() {
     };
 }
 
+async function loadCarouselCharacters() {
+    const { characters } = requireEntry(await getEntry("characterCarousel", "main")).data.content;
+    return Promise.all(
+        characters.map(async (character) => {
+            const trimmed = await trimTogether("carousel", CHARACTER_TYPES.map((type) => character[type]));
+            return { character, trimmed };
+        }),
+    );
+}
+
+async function loadGalleryCharacters() {
+    const { items } = requireEntry(await getEntry("characterGallery", "main")).data.content;
+    return Promise.all(
+        items.map(async (item) => {
+            const [trimmed] = await trimTogether("gallery", [item.image]);
+            return { item, trimmed };
+        }),
+    );
+}
+
+export async function loadTrimmedImages(): Promise<TrimmedImage[]> {
+    const carousel = await loadCarouselCharacters();
+    const gallery = await loadGalleryCharacters();
+    const images = [...carousel.flatMap(({ trimmed }) => trimmed), ...gallery.map(({ trimmed }) => trimmed)];
+    const imagesByPath = new Map(images.flatMap((image) => (image ? [[image.path, image] as const] : [])));
+    return [...imagesByPath.values()];
+}
+
+function getImageUrl(source: string, trimmed: TrimmedImage | undefined): string {
+    return withBase(trimmed ? `/trimmed/${trimmed.path}` : source);
+}
+
 export async function loadCharacterStyles() {
     const pricing = await loadPricing();
-    const { characters } = requireEntry(await getEntry("characterCarousel", "main")).data.content;
-    return CHARACTER_TYPES.map((type) => {
+    const characters = await loadCarouselCharacters();
+    return CHARACTER_TYPES.map((type, typeIndex) => {
         const { label, head, half, full } = pricing.characters[type];
         const group: CardGroup = {
             id: `characters-${type}`,
             label,
             shape: "portrait",
-            items: characters.map((character) => ({
+            items: characters.map(({ character, trimmed }) => ({
                 title: character.name ? `${character.name} (${label})` : `${label} character`,
-                image: withBase(character[type]),
+                image: getImageUrl(character[type], trimmed[typeIndex]),
             })),
         };
         return { prices: { head, half, full }, group };
@@ -125,12 +158,17 @@ export async function loadCharacterStyles() {
 }
 
 export async function loadCharacterGallery() {
-    const { items } = requireEntry(await getEntry("characterGallery", "main")).data.content;
+    const characters = await loadGalleryCharacters();
     const group: CardGroup = {
         id: "characters-gallery",
         label: "Characters",
         shape: "free",
-        items: items.map((item) => ({ title: item.title ?? "", image: withBase(item.image) })),
+        items: characters.map(({ item, trimmed }) => ({ title: item.title ?? "", image: getImageUrl(item.image, trimmed) })),
     };
-    return { group, ratios: await Promise.all(items.map((item) => getImageRatio(item.image))) };
+    const ratios = await Promise.all(
+        characters.map(({ item, trimmed }) =>
+            trimmed ? trimmed.region.width / trimmed.region.height : getImageRatio(item.image),
+        ),
+    );
+    return { group, ratios };
 }
