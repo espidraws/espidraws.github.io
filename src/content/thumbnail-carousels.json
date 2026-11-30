@@ -371,7 +371,8 @@
       "channel": "https://www.youtube.com/channel/UCWh3kgHH1nguIuFbYd1Ny3A"
     },
     {
-      "video": "https://youtu.be/8plNRVpL9QU"
+      "video": "https://youtu.be/8plNRVpL9QU",
+      "image": "/uploads/thumbnails/minecraft-ep-1.jpg"
     }
   ]
 }
