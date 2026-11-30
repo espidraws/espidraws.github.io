@@ -5,17 +5,17 @@
     "one": {
       "label": "One Character",
       "badge": "NEW-",
-      "price": "$55+"
+      "price": "$48+"
     },
     "two": {
       "label": "Two Characters",
       "badge": "NEW-",
-      "price": "$65+"
+      "price": "$58+"
     },
     "three": {
       "label": "Three Characters +",
       "badge": "NEW-",
-      "price": "$75+"
+      "price": "$68+"
     }
   },
   "characters": {
