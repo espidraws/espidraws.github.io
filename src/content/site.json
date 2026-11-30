@@ -26,17 +26,10 @@
     }
   ],
   "contactUrl": "https://eppycore.carrd.co/",
-  "thumbnails": {
-    "title": "Thumbnails",
-    "subtitle": "$5 dollars off your first purchase",
-    "deal": "2 Thumbnails / 5% OFF --- 4 Thumbnails / 10% OFF",
-    "notes": [
-      "Sales and Other Discounts Don't Stack on Each Other",
-      "Massive Changes To Thumbnail / 1 Day Delivery = Extra Charge $+"
-    ]
-  },
-  "totalViews": {
-    "title": "Total Views",
-    "label": "views on videos with my thumbnails"
+  "sections": {
+    "thumbnails": "Thumbnails",
+    "characters": "OC Designs",
+    "totalViews": "Total Views",
+    "totalViewsLabel": "views on videos with my thumbnails"
   }
 }

@@ -1,10 +1,53 @@
 import { defineCollection } from "astro:content";
 import { file } from "astro/loaders";
 import { z } from "astro/zod";
+import { CHARACTER_TYPES, THUMBNAIL_TYPES } from "./lib/artwork-types";
+
+// A cleared field may be saved by the CMS as null or "", which must not break the build.
+const optionalText = z
+    .string()
+    .nullish()
+    .transform((value) => value?.trim() || undefined);
+
+function listOf<T extends z.ZodType>(item: T) {
+    return z
+        .array(item)
+        .nullish()
+        .transform((items) => items ?? []);
+}
+
+const url = z
+    .string()
+    .trim()
+    .min(1)
+    .transform((value) => (/^[a-z]+:/i.test(value) ? value : `https://${value}`));
 
 const link = z.object({
     label: z.string(),
-    url: z.url(),
+    url,
+});
+
+const thumbnailType = z.enum(THUMBNAIL_TYPES);
+const characterType = z.enum(CHARACTER_TYPES);
+
+const carouselThumbnail = z.object({
+    title: optionalText,
+    video: optionalText,
+    image: optionalText,
+    channel: optionalText,
+});
+
+const thumbnailPrice = z.object({
+    label: z.string(),
+    badge: optionalText,
+    price: z.string(),
+});
+
+const characterPrice = z.object({
+    label: z.string(),
+    head: z.string(),
+    half: z.string(),
+    full: z.string(),
 });
 
 // Each JSON file is edited as a whole by Pages CMS, so it becomes a single entry.
@@ -18,61 +61,66 @@ const site = defineCollection({
             name: z.string(),
             tagline: z.string(),
             avatar: z.string(),
-            socials: z.array(link),
-            buttons: z.array(link.extend({ color: z.enum(["blue", "red", "green"]) })),
-            contactUrl: z.url(),
+            socials: listOf(link),
+            buttons: listOf(link.extend({ color: z.enum(["blue", "red", "green"]) })),
+            contactUrl: url,
+            sections: z.object({
+                thumbnails: z.string(),
+                characters: z.string(),
+                totalViews: z.string(),
+                totalViewsLabel: z.string(),
+            }),
+        }),
+    }),
+});
+
+const pricing = defineCollection({
+    loader: loadWholeFile("src/content/pricing.json"),
+    schema: z.object({
+        content: z.object({
             thumbnails: z.object({
-                title: z.string(),
-                subtitle: z.string(),
-                deal: z.string(),
-                notes: z.array(z.string()),
+                promo: optionalText,
+                bundleDeal: optionalText,
+                one: thumbnailPrice,
+                two: thumbnailPrice,
+                three: thumbnailPrice,
             }),
-            totalViews: z.object({
-                title: z.string(),
-                label: z.string(),
+            characters: z.object({
+                sketch: characterPrice,
+                flat: characterPrice,
+                rendered: characterPrice,
+                notes: listOf(z.string()),
             }),
+            notes: listOf(z.string()),
         }),
     }),
 });
 
-const ocDesigns = defineCollection({
-    loader: loadWholeFile("src/content/oc-designs.json"),
+const thumbnailCarousels = defineCollection({
+    loader: loadWholeFile("src/content/thumbnail-carousels.json"),
     schema: z.object({
         content: z.object({
-            title: z.string(),
-            styles: z.array(
-                z.object({
-                    name: z.string(),
-                    image: z.string(),
-                    head: z.string(),
-                    half: z.string(),
-                    full: z.string(),
-                }),
-            ),
-            notes: z.array(z.string()),
+            one: listOf(carouselThumbnail),
+            two: listOf(carouselThumbnail),
+            three: listOf(carouselThumbnail),
         }),
     }),
 });
 
-const thumbnails = defineCollection({
-    loader: loadWholeFile("src/content/thumbnails.json"),
+const thumbnailGallery = defineCollection({
+    loader: loadWholeFile("src/content/thumbnail-gallery.json"),
     schema: z.object({
         content: z.object({
-            tiers: z.array(
-                z.object({
-                    label: z.string(),
-                    badge: z.string().optional(),
-                    price: z.string(),
-                    items: z.array(
-                        z.object({
-                            title: z.string(),
-                            image: z.string(),
-                            video: z.string().optional(),
-                            channel: z.string().optional(),
-                        }),
-                    ),
-                }),
-            ),
+            items: listOf(z.object({ image: z.string(), type: thumbnailType })),
+        }),
+    }),
+});
+
+const characters = defineCollection({
+    loader: loadWholeFile("src/content/characters.json"),
+    schema: z.object({
+        content: z.object({
+            items: listOf(z.object({ image: z.string(), type: characterType })),
         }),
     }),
 });
@@ -81,17 +129,32 @@ const reviews = defineCollection({
     loader: loadWholeFile("src/content/reviews.json"),
     schema: z.object({
         content: z.object({
-            reviews: z.array(
+            reviews: listOf(
                 z.object({
                     name: z.string(),
-                    channel: z.string().optional(),
-                    subscribers: z.string(),
+                    channel: optionalText,
+                    subscribers: optionalText,
                     quote: z.string(),
-                    avatar: z.string(),
+                    avatar: optionalText,
                 }),
             ),
         }),
     }),
 });
 
-export const collections = { site, ocDesigns, thumbnails, reviews };
+const terms = defineCollection({
+    loader: loadWholeFile("src/content/terms.json"),
+    schema: z.object({
+        content: z.object({
+            title: z.string(),
+            sections: listOf(
+                z.object({
+                    heading: optionalText,
+                    text: z.string(),
+                }),
+            ),
+        }),
+    }),
+});
+
+export const collections = { site, pricing, thumbnailCarousels, thumbnailGallery, characters, reviews, terms };

@@ -1,0 +1,48 @@
+---
+import { CHARACTER_GALLERY_URL, THUMBNAIL_GALLERY_URL } from "../lib/portfolio";
+import { withBase } from "../lib/url";
+
+interface Props {
+    current: "thumbnails" | "characters";
+}
+
+const { current } = Astro.props;
+---
+
+<nav aria-label="Galleries">
+    <div class="links">
+        <a class="back" href={withBase("/")}>&larr; Back to portfolio</a>
+        <a href={THUMBNAIL_GALLERY_URL} aria-current={current === "thumbnails" ? "page" : undefined}>Thumbnails</a>
+        <a href={CHARACTER_GALLERY_URL} aria-current={current === "characters" ? "page" : undefined}>Characters</a>
+    </div>
+</nav>
+
+<style>
+    nav {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: rgb(30 30 32 / 0.95);
+        border-bottom: 1px solid var(--muted);
+    }
+
+    .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.5rem;
+        width: min(100% - 2rem, var(--content-width));
+        margin-inline: auto;
+        padding-block: 0.9rem;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .back {
+        margin-right: auto;
+    }
+
+    a[aria-current] {
+        color: var(--green);
+    }
+</style>

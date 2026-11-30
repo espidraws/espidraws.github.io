@@ -1,0 +1,49 @@
+{
+  "thumbnails": {
+    "promo": "$5 dollars off your first purchase",
+    "bundleDeal": "2 Thumbnails / 3% OFF --- 4 Thumbnails / 6% OFF",
+    "one": {
+      "label": "One Character",
+      "badge": "NEW-",
+      "price": "$55+"
+    },
+    "two": {
+      "label": "Two Characters",
+      "badge": "NEW-",
+      "price": "$65+"
+    },
+    "three": {
+      "label": "Three Characters +",
+      "badge": "NEW-",
+      "price": "$75+"
+    }
+  },
+  "characters": {
+    "sketch": {
+      "label": "Sketch",
+      "head": "$5+",
+      "half": "$10+",
+      "full": "$15+"
+    },
+    "flat": {
+      "label": "Flat",
+      "head": "$10+",
+      "half": "$20+",
+      "full": "$35+"
+    },
+    "rendered": {
+      "label": "Rendered",
+      "head": "$15+",
+      "half": "$30+",
+      "full": "$45+"
+    },
+    "notes": [
+      "I Can Also Do Different Styles As Well (WORKS BEST WITH REFERENCES)",
+      "Extra Characters are half of what you're asking for. EXAMPLE: FULL RENDER $45+ -> $23+"
+    ]
+  },
+  "notes": [
+    "Sales and Other Discounts Don't Stack on Each Other",
+    "Massive Changes To Thumbnail / 1 Day Delivery = Extra Charge $+"
+  ]
+}

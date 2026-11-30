@@ -1,73 +1,247 @@
 media:
-  input: public/uploads
-  output: /uploads
-  rename: safe
-  categories: [image]
+  - name: thumbnails
+    label: Thumbnail images
+    input: public/uploads/thumbnails
+    output: /uploads/thumbnails
+    rename: safe
+    categories: [image]
+  - name: characters
+    label: Character images
+    input: public/uploads/characters
+    output: /uploads/characters
+    rename: safe
+    categories: [image]
+  - name: reviews
+    label: Client avatars
+    input: public/uploads/reviews
+    output: /uploads/reviews
+    rename: safe
+    categories: [image]
+  - name: site
+    label: Site images
+    input: public/uploads/site
+    output: /uploads/site
+    rename: safe
+    categories: [image]
+
+settings:
+  content:
+    merge: true
+
+components:
+  thumbnailPrice:
+    type: object
+    fields:
+      - name: label
+        label: Name
+        type: string
+        required: true
+      - name: badge
+        label: Badge (e.g. NEW-)
+        description: Optional. Green text before the price.
+        type: string
+      - name: price
+        label: Price
+        type: string
+        required: true
+  characterPrice:
+    type: object
+    fields:
+      - name: label
+        label: Name
+        type: string
+        required: true
+      - name: head
+        label: Head price
+        type: string
+        required: true
+      - name: half
+        label: Half body price
+        type: string
+        required: true
+      - name: full
+        label: Full body price
+        type: string
+        required: true
+  carouselThumbnails:
+    type: object
+    list:
+      collapsible:
+        collapsed: true
+        summary: "{index}. {title}"
+    fields:
+      - name: title
+        label: Title
+        description: Optional. Leave it empty to use the title of the YouTube video.
+        type: string
+      - name: video
+        label: YouTube video link
+        description: The client, views, likes, image and review are taken from this video.
+        type: string
+        required: true
+      - name: image
+        label: Image
+        description: Optional. Leave it empty to use the thumbnail of the YouTube video.
+        type: image
+        options:
+          media: thumbnails
+      - name: channel
+        type: string
+        hidden: true
 
 content:
-  - name: thumbnails
-    label: Thumbnail carousels
+  - name: pricing
+    label: Pricing
+    icon: Dollar01
     type: file
-    path: src/content/thumbnails.json
+    path: src/content/pricing.json
     format: json
+    operations:
+      delete: false
     fields:
-      - name: tiers
-        label: Carousels
+      - name: thumbnails
+        label: Thumbnails
+        type: object
+        fields:
+          - name: promo
+            label: Promo under the title
+            type: string
+          - name: bundleDeal
+            label: Bundle deal
+            type: string
+          - name: one
+            label: One character
+            component: thumbnailPrice
+          - name: two
+            label: Two characters
+            component: thumbnailPrice
+          - name: three
+            label: Three or more characters
+            component: thumbnailPrice
+      - name: characters
+        label: Characters
+        type: object
+        fields:
+          - name: sketch
+            label: Sketch
+            component: characterPrice
+          - name: flat
+            label: Flat
+            component: characterPrice
+          - name: rendered
+            label: Rendered
+            component: characterPrice
+          - name: notes
+            label: Notes under the character prices
+            type: string
+            list: true
+      - name: notes
+        label: Pricing notes above the terms of service
+        type: string
+        list: true
+
+  - name: thumbnailCarousels
+    label: Thumbnail carousels
+    icon: Image01
+    type: file
+    path: src/content/thumbnail-carousels.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: one
+        label: One character
+        component: carouselThumbnails
+      - name: two
+        label: Two characters
+        component: carouselThumbnails
+      - name: three
+        label: Three or more characters
+        component: carouselThumbnails
+
+  - name: thumbnailGallery
+    label: Thumbnail gallery
+    icon: Image02
+    type: file
+    path: src/content/thumbnail-gallery.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: items
+        label: Extra thumbnails
+        description: Only shown in the full gallery. The thumbnails in the carousels are already in it.
         type: object
         list:
           collapsible:
-            collapsed: true
-            summary: "{label} ({price})"
+            summary: "{index}. {type}"
         fields:
-          - name: label
-            label: Name
-            type: string
+          - name: image
+            label: Thumbnail (1280×720)
+            type: image
             required: true
-          - name: badge
-            label: Badge (e.g. NEW-)
-            type: string
-          - name: price
-            label: Price
-            type: string
+            options:
+              media: thumbnails
+          - name: type
+            label: Type
+            type: select
             required: true
-          - name: items
-            label: Thumbnails
-            type: object
-            list:
-              collapsible:
-                collapsed: true
-                summary: "{title}"
-            fields:
-              - name: title
-                label: Title
-                type: string
-                required: true
-              - name: image
-                label: Image (1280×720)
-                type: image
-                required: true
-              - name: video
-                label: YouTube video link
-                description: Optional. Its views show on the thumbnail and add to the total, updated weekly.
-                type: string
-              - name: channel
-                label: Client's YouTube channel
-                description: Optional. Links the thumbnail to that client's review; same format as in Client reviews.
-                type: string
+            options:
+              values:
+                - { value: one, label: One character }
+                - { value: two, label: Two characters }
+                - { value: three, label: Three or more characters }
+
+  - name: characters
+    label: Character gallery
+    icon: User
+    type: file
+    path: src/content/characters.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: items
+        label: Characters
+        description: Shown in the carousel of their type and in the full gallery.
+        type: object
+        list:
+          collapsible:
+            summary: "{index}. {type}"
+        fields:
+          - name: image
+            label: Character (portrait 4:5, transparent background works best)
+            type: image
+            required: true
+            options:
+              media: characters
+          - name: type
+            label: Type
+            type: select
+            required: true
+            options:
+              values:
+                - { value: sketch, label: Sketch }
+                - { value: flat, label: Flat }
+                - { value: rendered, label: Rendered }
 
   - name: reviews
     label: Client reviews
+    icon: Comment01
     type: file
     path: src/content/reviews.json
     format: json
+    operations:
+      delete: false
     fields:
       - name: reviews
-        label: Reviews
+        label: Clients and reviews
+        description: To add one, only the name, YouTube channel and review are needed. New YT Jobs reviews are not imported; add them here too.
         type: object
         list:
           collapsible:
             collapsed: true
-            summary: "{name}"
+            summary: "{index}. {name}"
         fields:
           - name: name
             label: Client name
@@ -75,70 +249,61 @@ content:
             required: true
           - name: channel
             label: YouTube channel
-            description: Optional. @handle or channel link; its subscriber count is updated weekly.
+            description: A @handle or channel link. Fills in the avatar and subscribers, and shows the review on this client's thumbnails.
             type: string
-          - name: subscribers
-            label: Subscribers (e.g. 10k)
-            description: Shown when no channel is set or YouTube can't be reached.
-            type: string
-            required: true
           - name: quote
             label: Review
             type: text
             required: true
           - name: avatar
             label: Avatar (square)
+            description: Optional. Leave it empty to use the avatar of the channel.
             type: image
-            required: true
+            options:
+              media: reviews
+          - name: subscribers
+            label: Subscribers (e.g. 10k)
+            description: Optional. Only used when there is no channel or YouTube can't be reached.
+            type: string
 
-  - name: ocDesigns
-    label: OC designs
+  - name: terms
+    label: Terms of service
+    icon: File01
     type: file
-    path: src/content/oc-designs.json
+    path: src/content/terms.json
     format: json
+    operations:
+      delete: false
     fields:
       - name: title
         label: Title
         type: string
         required: true
-      - name: styles
-        label: Styles and prices
+      - name: sections
+        label: Sections
         type: object
         list:
           collapsible:
-            summary: "{name}"
+            collapsed: true
+            summary: "{index}. {heading}"
         fields:
-          - name: name
-            label: Style
+          - name: heading
+            label: Heading
             type: string
+          - name: text
+            label: Text
+            description: Leave an empty line between paragraphs.
+            type: text
             required: true
-          - name: image
-            label: Example image
-            description: Transparent background works best; the character is shown above its prices.
-            type: image
-            required: true
-          - name: head
-            label: Head price
-            type: string
-            required: true
-          - name: half
-            label: Half body price
-            type: string
-            required: true
-          - name: full
-            label: Full body price
-            type: string
-            required: true
-      - name: notes
-        label: Notes
-        type: string
-        list: true
 
   - name: site
-    label: Site
+    label: Profile and links
+    icon: Settings01
     type: file
     path: src/content/site.json
     format: json
+    operations:
+      delete: false
     fields:
       - name: name
         label: Name
@@ -152,6 +317,8 @@ content:
         label: Profile picture
         type: image
         required: true
+        options:
+          media: site
       - name: socials
         label: Social links
         type: object
@@ -192,36 +359,23 @@ content:
         label: Contact link (bottom bar)
         type: string
         required: true
-      - name: thumbnails
-        label: Thumbnails section texts
+      - name: sections
+        label: Section titles
         type: object
         fields:
-          - name: title
-            label: Title
+          - name: thumbnails
+            label: Thumbnails
             type: string
             required: true
-          - name: subtitle
-            label: Subtitle
+          - name: characters
+            label: Characters
             type: string
             required: true
-          - name: deal
-            label: Bundle deal
+          - name: totalViews
+            label: Total views
             type: string
             required: true
-          - name: notes
-            label: Notes
-            type: string
-            list: true
-      - name: totalViews
-        label: Total views section texts
-        description: The section appears once at least one thumbnail has a YouTube video link.
-        type: object
-        fields:
-          - name: title
-            label: Title
-            type: string
-            required: true
-          - name: label
-            label: Text under the number
+          - name: totalViewsLabel
+            label: Text under the total views
             type: string
             required: true

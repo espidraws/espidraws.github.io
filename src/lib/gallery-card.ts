@@ -1,4 +1,4 @@
-export interface ThumbnailCard {
+export interface GalleryCard {
     title: string;
     image: string;
     videoUrl?: string;
@@ -9,7 +9,10 @@ export interface ThumbnailCard {
     review?: { name: string; quote: string };
 }
 
-export interface ThumbnailTier {
+export interface CardGroup {
+    id: string;
     label: string;
-    items: ThumbnailCard[];
+    shape: "landscape" | "portrait";
+    items: GalleryCard[];
+    galleryUrl?: string;
 }

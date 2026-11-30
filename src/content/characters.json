@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "image": "/uploads/characters/sketch.webp",
+      "type": "sketch"
+    },
+    {
+      "image": "/uploads/characters/flat.webp",
+      "type": "flat"
+    },
+    {
+      "image": "/uploads/characters/rendered.webp",
+      "type": "rendered"
+    }
+  ]
+}

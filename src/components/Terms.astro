@@ -1,0 +1,56 @@
+---
+import type { CollectionEntry } from "astro:content";
+import SectionTitle from "./SectionTitle.astro";
+
+interface Props {
+    terms: CollectionEntry<"terms">["data"]["content"];
+    notes: string[];
+}
+
+const { terms, notes } = Astro.props;
+---
+
+<section id="terms">
+    <SectionTitle title={terms.title} />
+    <div class="notes">
+        {notes.map((note) => <p>{note}</p>)}
+    </div>
+    <div class="text">
+        {terms.sections.map((section) => (
+            <>
+                {section.heading && <h3>{section.heading}</h3>}
+                {section.text.split(/\n{2,}/).map((paragraph) => <p>{paragraph}</p>)}
+            </>
+        ))}
+    </div>
+</section>
+
+<style>
+    .notes {
+        margin-block: 1.5rem;
+        font-style: italic;
+        font-weight: 900;
+        text-align: center;
+    }
+
+    .notes p {
+        margin: 0;
+    }
+
+    .text {
+        max-width: 75ch;
+        margin-inline: auto;
+        font-family: var(--font-body);
+        font-weight: 600;
+        line-height: 1.5;
+        white-space: pre-line;
+    }
+
+    h3 {
+        margin: 2rem 0 0.5rem;
+        color: var(--green);
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        font-weight: 900;
+    }
+</style>

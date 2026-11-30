@@ -1,10 +1,9 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { withBase } from "../lib/url";
+import type { loadThumbnails } from "../lib/portfolio";
 import SectionTitle from "./SectionTitle.astro";
 
 interface Props {
-    reviews: CollectionEntry<"reviews">["data"]["content"]["reviews"];
+    reviews: Awaited<ReturnType<typeof loadThumbnails>>["reviews"];
 }
 
 const { reviews } = Astro.props;
@@ -16,10 +15,10 @@ const { reviews } = Astro.props;
         {reviews.map((review) => (
             <li class="card glow-card">
                 <figure>
-                    <img src={withBase(review.avatar)} alt="" width="256" height="256" loading="lazy" decoding="async" />
+                    {review.avatar && <img src={review.avatar} alt="" width="256" height="256" loading="lazy" decoding="async" />}
                     <figcaption>
                         <span class="name">{review.name}</span>
-                        <span class="subscribers">{review.subscribers} Subscribers</span>
+                        {review.subscribers && <span class="subscribers">{review.subscribers} Subscribers</span>}
                     </figcaption>
                     <blockquote>“{review.quote}”</blockquote>
                 </figure>
@@ -54,7 +53,7 @@ const { reviews } = Astro.props;
 
     figure {
         display: grid;
-        grid-template-columns: 110px 1fr;
+        grid-template-columns: auto 1fr;
         grid-template-areas:
             "avatar name"
             "avatar quote";

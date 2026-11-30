@@ -1,60 +1,34 @@
 ---
-import { getEntry } from "astro:content";
+import CardDialog from "../components/CardDialog.astro";
 import ContactBar from "../components/ContactBar.astro";
 import Hero from "../components/Hero.astro";
 import OcDesigns from "../components/OcDesigns.astro";
 import Reviews from "../components/Reviews.astro";
+import Terms from "../components/Terms.astro";
 import ThumbnailTiers from "../components/ThumbnailTiers.astro";
 import TotalViews from "../components/TotalViews.astro";
 import Layout from "../layouts/Layout.astro";
-import { withBase } from "../lib/url";
-import { formatCount, getChannelIdFromUrl, loadYouTubeStats } from "../lib/youtube";
+import {
+    CHARACTER_GALLERY_URL,
+    loadCharacters,
+    loadPricing,
+    loadSite,
+    loadTerms,
+    loadThumbnails,
+    THUMBNAIL_GALLERY_URL,
+} from "../lib/portfolio";
+import { formatCount } from "../lib/youtube";
 
-const site = (await getEntry("site", "main"))?.data.content;
-const ocDesigns = (await getEntry("ocDesigns", "main"))?.data.content;
-const tiers = (await getEntry("thumbnails", "main"))?.data.content.tiers;
-const reviews = (await getEntry("reviews", "main"))?.data.content.reviews;
-if (!site || !ocDesigns || !tiers || !reviews) {
-    throw new Error("A content file in src/content is missing");
-}
+const site = await loadSite();
+const pricing = await loadPricing();
+const terms = await loadTerms();
+const thumbnails = await loadThumbnails();
+const characters = await loadCharacters();
 
-const thumbnails = tiers.flatMap((tier) => tier.items);
-const stats = await loadYouTubeStats(
-    reviews.map((review) => review.channel),
-    thumbnails.map((thumbnail) => thumbnail.video),
-);
-
-const reviewsByChannelId = new Map(
-    reviews.flatMap((review) => {
-        const channelId = getChannelIdFromUrl(review.channel) ?? stats.getChannel(review.channel)?.id;
-        return channelId ? [[channelId, review] as const] : [];
-    }),
-);
-
-const tiersWithVideoInfo = tiers.map((tier) => ({
-    ...tier,
-    items: tier.items.map((thumbnail) => {
-        const video = stats.getVideo(thumbnail.video);
-        const channelId = getChannelIdFromUrl(thumbnail.channel) ?? video?.channelId;
-        const channel = channelId ? stats.getChannel(channelId) : undefined;
-        const review = channelId ? reviewsByChannelId.get(channelId) : undefined;
-        return {
-            title: video?.title ?? thumbnail.title,
-            image: withBase(thumbnail.image),
-            videoUrl: thumbnail.video || undefined,
-            views: video ? formatCount(video.views) : undefined,
-            likes: video?.likes === undefined ? undefined : formatCount(video.likes),
-            channelName: channel?.title ?? review?.name,
-            channelAvatar: channel?.avatar ?? (review ? withBase(review.avatar) : undefined),
-            review: review ? { name: review.name, quote: review.quote } : undefined,
-        };
-    }),
-}));
-
-const reviewsWithLiveSubscribers = reviews.map((review) => {
-    const subscribers = stats.getChannel(review.channel)?.subscribers;
-    return { ...review, subscribers: subscribers === undefined ? review.subscribers : formatCount(subscribers) };
-});
+const dialogGroups = [
+    ...thumbnails.tiers.map(({ group }) => ({ ...group, galleryUrl: THUMBNAIL_GALLERY_URL })),
+    ...characters.map(({ group }) => ({ ...group, galleryUrl: CHARACTER_GALLERY_URL })),
+];
 ---
 
 <Layout
@@ -64,10 +38,23 @@ const reviewsWithLiveSubscribers = reviews.map((review) => {
 >
     <main>
         <Hero site={site} />
-        <ThumbnailTiers copy={site.thumbnails} tiers={tiersWithVideoInfo} />
-        {stats.totalViews > 0 && <TotalViews copy={site.totalViews} total={formatCount(stats.totalViews)} />}
-        <OcDesigns designs={ocDesigns} />
-        <Reviews reviews={reviewsWithLiveSubscribers} />
+        <ThumbnailTiers
+            title={site.sections.thumbnails}
+            promo={pricing.thumbnails.promo}
+            bundleDeal={pricing.thumbnails.bundleDeal}
+            tiers={thumbnails.tiers}
+        />
+        {thumbnails.totalViews > 0 && (
+            <TotalViews
+                title={site.sections.totalViews}
+                label={site.sections.totalViewsLabel}
+                total={formatCount(thumbnails.totalViews)}
+            />
+        )}
+        <OcDesigns title={site.sections.characters} styles={characters} notes={pricing.characters.notes} />
+        <Reviews reviews={thumbnails.reviews} />
+        <Terms terms={terms} notes={pricing.notes} />
     </main>
+    <CardDialog groups={dialogGroups} />
     <ContactBar contactUrl={site.contactUrl} />
 </Layout>

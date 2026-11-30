@@ -7,14 +7,22 @@ Portfolio site built with [Astro](https://astro.build), published on GitHub Page
 Go to [app.pagescms.org](https://app.pagescms.org), sign in with GitHub and open this repository.
 Every save is a commit; the site updates about two minutes later.
 
-| Section | File |
-|---|---|
-| Thumbnail carousels | `src/content/thumbnails.json` |
-| Client reviews | `src/content/reviews.json` |
-| OC designs | `src/content/oc-designs.json` |
-| Site texts and links | `src/content/site.json` |
+| Section | What it edits | File |
+|---|---|---|
+| Pricing | Every price, promo, deal and pricing note | `src/content/pricing.json` |
+| Thumbnail carousels | The thumbnails on the main page | `src/content/thumbnail-carousels.json` |
+| Thumbnail gallery | Extra thumbnails for the full gallery | `src/content/thumbnail-gallery.json` |
+| Character gallery | The characters, in their carousel and the gallery | `src/content/characters.json` |
+| Client reviews | The clients and their reviews | `src/content/reviews.json` |
+| Terms of service | The terms at the bottom of the page | `src/content/terms.json` |
+| Profile and links | Name, picture, links and section titles | `src/content/site.json` |
 
-Images live in `public/uploads/`. Thumbnails should be 1280×720.
+- **Carousel thumbnail:** paste the YouTube link. The client, views, likes and image come from YouTube.
+- **Gallery thumbnail or character:** upload the image and choose its type.
+- **Client review:** write the name, YouTube channel and review. The avatar and subscribers come from YouTube, and the
+  review also shows on that client's thumbnails. Reviews are not imported from YT Jobs; add new ones here.
+
+Images live in `public/uploads/`. Thumbnails should be 1280×720 and characters portrait (4:5).
 
 ## Working on the code
 

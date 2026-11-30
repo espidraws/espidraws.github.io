@@ -12,6 +12,7 @@ const { site } = Astro.props;
 <nav class="top-nav">
     <a href="#thumbnails">Commission pricing</a>
     <a href="#reviews">Client reviews</a>
+    <a href="#terms">Terms of service</a>
 </nav>
 
 <header class="hero">
@@ -41,7 +42,8 @@ const { site } = Astro.props;
 <style>
     .top-nav {
         display: flex;
-        gap: 1.5rem;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
         padding-block: 1rem;
         font-size: 0.85rem;
         font-weight: 700;

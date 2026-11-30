@@ -1,19 +1,19 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import SectionTitle from "./SectionTitle.astro";
 
 interface Props {
-    copy: CollectionEntry<"site">["data"]["content"]["totalViews"];
+    title: string;
+    label: string;
     total: string;
 }
 
-const { copy, total } = Astro.props;
+const { title, label, total } = Astro.props;
 ---
 
 <section id="total-views">
-    <SectionTitle title={copy.title} />
+    <SectionTitle title={title} />
     <p class="total">{total}+</p>
-    <p class="label">{copy.label}</p>
+    <p class="label">{label}</p>
 </section>
 
 <style>

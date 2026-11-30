@@ -1,28 +1,39 @@
 import { YOUTUBE_API_KEY } from "astro:env/server";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import { withBase } from "./url";
 
 const API_URL = "https://www.googleapis.com/youtube/v3";
 const CACHE_FILE = ".cache/youtube-stats.json";
 const MAX_IDS_PER_REQUEST = 50;
+const AVATAR_ATTEMPTS = 3;
+const AVATAR_RETRY_MS = 2000;
 
 export interface VideoInfo {
     title: string;
     channelId: string;
+    thumbnail?: string;
     views: number;
     likes?: number;
 }
 
 export interface ChannelInfo {
     title: string;
-    avatar: string;
+    avatar?: string;
     subscribers?: number;
+}
+
+interface CachedAvatar {
+    url: string;
+    base64: string;
 }
 
 interface StatsCache {
     videos: Record<string, VideoInfo>;
     channels: Record<string, ChannelInfo>;
     handles: Record<string, string>;
+    avatars: Record<string, CachedAvatar>;
 }
 
 interface ApiItem {
@@ -33,7 +44,9 @@ interface ApiItem {
 
 export interface YouTubeStats {
     getVideo(videoUrl: string | undefined): VideoInfo | undefined;
-    getChannel(channel: string | undefined): (ChannelInfo & { id: string }) | undefined;
+    getChannelId(channel: string | undefined): string | undefined;
+    getChannel(channel: string | undefined): ChannelInfo | undefined;
+    avatars: Record<string, CachedAvatar>;
     totalViews: number;
 }
 
@@ -41,7 +54,7 @@ export function getVideoId(videoUrl: string | undefined): string | undefined {
     return videoUrl?.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)?.[1];
 }
 
-export function getChannelIdFromUrl(channel: string | undefined): string | undefined {
+function getChannelIdFromUrl(channel: string | undefined): string | undefined {
     return channel?.match(/UC[\w-]{22}/)?.[0];
 }
 
@@ -50,7 +63,7 @@ function getChannelKey(channel: string | undefined): string | undefined {
     if (!trimmed) {
         return undefined;
     }
-    const channelId = trimmed.match(/UC[\w-]{22}/)?.[0];
+    const channelId = getChannelIdFromUrl(trimmed);
     if (channelId) {
         return channelId;
     }
@@ -78,7 +91,7 @@ async function requestItems(resource: "channels" | "videos", query: Record<strin
 }
 
 async function readCache(): Promise<StatsCache> {
-    const empty: StatsCache = { videos: {}, channels: {}, handles: {} };
+    const empty: StatsCache = { videos: {}, channels: {}, handles: {}, avatars: {} };
     try {
         const stored = JSON.parse(await readFile(CACHE_FILE, "utf8")) as Partial<StatsCache>;
         return { ...empty, ...stored };
@@ -97,7 +110,7 @@ function toChannelInfo(item: ApiItem): ChannelInfo {
     const subscriberCount = item.statistics.subscriberCount;
     return {
         title: item.snippet.title,
-        avatar: (thumbnails.medium ?? thumbnails.default)?.url ?? "",
+        avatar: (thumbnails.medium ?? thumbnails.default)?.url,
         subscribers: subscriberCount === undefined ? undefined : Number(subscriberCount),
     };
 }
@@ -109,6 +122,7 @@ async function fetchVideos(videoIds: string[], cache: StatsCache): Promise<void>
             cache.videos[item.id] = {
                 title: item.snippet.title,
                 channelId: item.snippet.channelId ?? "",
+                thumbnail: (item.snippet.thumbnails?.maxres ?? item.snippet.thumbnails?.medium)?.url,
                 views: Number(item.statistics.viewCount ?? 0),
                 likes: likeCount === undefined ? undefined : Number(likeCount),
             };
@@ -134,8 +148,44 @@ async function fetchChannels(channelKeys: string[], cache: StatsCache): Promise<
     }
 }
 
+async function downloadAvatar(url: string): Promise<string | undefined> {
+    for (let attempt = 1; attempt <= AVATAR_ATTEMPTS; attempt++) {
+        const response = await fetch(url);
+        if (response.ok) {
+            return Buffer.from(await response.arrayBuffer()).toString("base64");
+        }
+        await wait(AVATAR_RETRY_MS * attempt);
+    }
+    return undefined;
+}
+
+// YouTube answers hotlinked avatars with HTTP 429 at random, so the site serves its own copies.
+async function fetchAvatars(cache: StatsCache): Promise<void> {
+    for (const [channelId, { avatar }] of Object.entries(cache.channels)) {
+        if (!avatar || cache.avatars[channelId]?.url === avatar) {
+            continue;
+        }
+        const base64 = await downloadAvatar(avatar);
+        if (base64) {
+            cache.avatars[channelId] = { url: avatar, base64 };
+        } else {
+            console.warn(`Could not download the avatar of channel ${channelId}`);
+        }
+    }
+}
+
+const pendingStats = new Map<string, Promise<YouTubeStats>>();
+
+// Every page shares one load, so the avatar files always match what the pages link to.
+export function loadYouTubeStats(channels: (string | undefined)[], videoUrls: (string | undefined)[]): Promise<YouTubeStats> {
+    const key = JSON.stringify([channels, videoUrls]);
+    const stats = pendingStats.get(key) ?? requestYouTubeStats(channels, videoUrls);
+    pendingStats.set(key, stats);
+    return stats;
+}
+
 // Falls back to the last cached data whenever the key is missing or a request fails.
-export async function loadYouTubeStats(channels: (string | undefined)[], videoUrls: (string | undefined)[]): Promise<YouTubeStats> {
+async function requestYouTubeStats(channels: (string | undefined)[], videoUrls: (string | undefined)[]): Promise<YouTubeStats> {
     const videoIds = [...new Set(videoUrls.map(getVideoId).filter((id) => id !== undefined))];
     const cache = await readCache();
 
@@ -146,12 +196,14 @@ export async function loadYouTubeStats(channels: (string | undefined)[], videoUr
             const channelKeys = [...new Set([...channels.map(getChannelKey), ...uploaderIds].filter((key) => key !== undefined))];
             await fetchChannels(channelKeys, cache);
             await writeCache(cache);
+            await fetchAvatars(cache);
+            await writeCache(cache);
         } catch (error) {
             console.warn(`Using cached YouTube stats: ${(error as Error).message}`);
         }
     }
 
-    const resolveChannelId = (channel: string | undefined) => {
+    const getChannelId = (channel: string | undefined) => {
         const key = getChannelKey(channel);
         return key?.startsWith("@") ? cache.handles[key] : key;
     };
@@ -161,11 +213,13 @@ export async function loadYouTubeStats(channels: (string | undefined)[], videoUr
             const id = getVideoId(videoUrl);
             return id ? cache.videos[id] : undefined;
         },
+        getChannelId,
         getChannel: (channel) => {
-            const id = resolveChannelId(channel);
+            const id = getChannelId(channel);
             const info = id ? cache.channels[id] : undefined;
-            return id && info ? { ...info, id } : undefined;
+            return info && { ...info, avatar: id && cache.avatars[id] ? withBase(`/avatars/${id}.jpg`) : undefined };
         },
+        avatars: cache.avatars,
         totalViews: videoIds.reduce((total, id) => total + (cache.videos[id]?.views ?? 0), 0),
     };
 }

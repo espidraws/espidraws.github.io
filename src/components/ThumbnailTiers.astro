@@ -1,36 +1,35 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import type { ThumbnailCard } from "../lib/thumbnail-card";
+import type { loadThumbnails } from "../lib/portfolio";
+import { THUMBNAIL_GALLERY_URL } from "../lib/portfolio";
 import Carousel from "./Carousel.astro";
 import SectionTitle from "./SectionTitle.astro";
-import ThumbnailDialog from "./ThumbnailDialog.astro";
-
-type Tier = CollectionEntry<"thumbnails">["data"]["content"]["tiers"][number];
+import SeeMore from "./SeeMore.astro";
 
 interface Props {
-    copy: CollectionEntry<"site">["data"]["content"]["thumbnails"];
-    tiers: (Omit<Tier, "items"> & { items: ThumbnailCard[] })[];
+    title: string;
+    promo?: string;
+    bundleDeal?: string;
+    tiers: Awaited<ReturnType<typeof loadThumbnails>>["tiers"];
 }
 
-const { copy, tiers } = Astro.props;
+const { title, promo, bundleDeal, tiers } = Astro.props;
 ---
 
 <section id="thumbnails">
-    <SectionTitle title={copy.title} subtitle={copy.subtitle} />
+    <SectionTitle title={title} subtitle={promo} />
     <div class="tiers" data-glow-grid="thumbnails">
-        {tiers.map((tier, index) => (
+        {tiers.map((tier) => (
             <article>
                 <h3 class="price">
                     {tier.badge && <span class="badge">{tier.badge}</span>} {tier.price}
                 </h3>
-                <Carousel tierIndex={index} label={`${tier.label} thumbnails`} slides={tier.items} />
-                <p class="label">{tier.label}</p>
+                {tier.group.items.length > 0 && <Carousel group={tier.group} />}
+                <p class="label">{tier.group.label}</p>
             </article>
         ))}
     </div>
-    <p class="deal">{copy.deal}</p>
-    {copy.notes.map((note) => <p class="note">{note}</p>)}
-    <ThumbnailDialog tiers={tiers.map(({ label, items }) => ({ label, items }))} />
+    {bundleDeal && <p class="deal">{bundleDeal}</p>}
+    <SeeMore href={THUMBNAIL_GALLERY_URL} label="See all thumbnails" />
 </section>
 
 <script>
@@ -77,13 +76,6 @@ const { copy, tiers } = Astro.props;
         margin: 2rem 0 0.3rem;
         color: var(--green);
         font-size: clamp(1.1rem, 3vw, 2rem);
-        font-weight: 900;
-        text-align: center;
-    }
-
-    .note {
-        margin: 0;
-        font-style: italic;
         font-weight: 900;
         text-align: center;
     }

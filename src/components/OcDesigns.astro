@@ -1,56 +1,54 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { withBase } from "../lib/url";
+import type { loadCharacters } from "../lib/portfolio";
+import { CHARACTER_GALLERY_URL } from "../lib/portfolio";
+import Carousel from "./Carousel.astro";
 import SectionTitle from "./SectionTitle.astro";
+import SeeMore from "./SeeMore.astro";
 
 interface Props {
-    designs: CollectionEntry<"ocDesigns">["data"]["content"];
+    title: string;
+    styles: Awaited<ReturnType<typeof loadCharacters>>;
+    notes: string[];
 }
 
-const { designs } = Astro.props;
-const sizes = ["head", "half", "full"] as const;
+const { title, styles, notes } = Astro.props;
 ---
 
 <section id="oc-designs">
-    <SectionTitle title={designs.title} />
+    <SectionTitle title={title} />
     <div class="styles">
-        {designs.styles.map((style) => (
+        {styles.map(({ group, prices }) => (
             <div class="style">
-                <img
-                    src={withBase(style.image)}
-                    alt={`Original character drawn in the ${style.name.toLowerCase()} style`}
-                    width="514"
-                    height="648"
-                    loading="lazy"
-                    decoding="async"
-                />
-                <h3 class="style-name">{style.name}</h3>
+                {group.items.length > 0 && <Carousel group={group} />}
+                <h3 class="style-name">{group.label}</h3>
                 <dl>
-                    {sizes.map((size) => (
+                    {Object.entries(prices).map(([size, price]) => (
                         <div class="row">
                             <dt>{size}</dt>
-                            <dd>{style[size]}</dd>
+                            <dd>{price}</dd>
                         </div>
                     ))}
                 </dl>
             </div>
         ))}
     </div>
-    {designs.notes.map((note) => <p class="note">{note}</p>)}
+    <SeeMore href={CHARACTER_GALLERY_URL} label="See all characters" />
+    <div class="notes">
+        {notes.map((note) => <p class="note">{note}</p>)}
+    </div>
 </section>
 
 <style>
     .styles {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1rem 2rem;
+        gap: 2rem;
         margin-block: 1.5rem 1rem;
     }
 
-    .style img {
-        width: min(100%, 300px);
+    .style {
+        width: min(100%, 320px);
         margin-inline: auto;
-        mask-image: linear-gradient(to bottom, black 85%, transparent);
     }
 
     dl {
@@ -58,7 +56,7 @@ const sizes = ["head", "half", "full"] as const;
     }
 
     .style-name {
-        margin: 0 0 0.4rem;
+        margin: 0.8rem 0 0.4rem;
         text-align: center;
         font-size: clamp(2rem, 4vw, 2.8rem);
         font-weight: 900;
@@ -81,6 +79,10 @@ const sizes = ["head", "half", "full"] as const;
 
     dd {
         margin: 0;
+    }
+
+    .notes {
+        margin-top: 1.5rem;
     }
 
     .note {

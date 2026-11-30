@@ -66,6 +66,59 @@ main {
     pointer-events: none;
 }
 
+.tilt-card {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.2s ease-out;
+}
+
+.tilt-card:hover {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.03);
+}
+
+.views-pill {
+    position: absolute;
+    right: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.75);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.see-more {
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    background: var(--blue);
+    color: white;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: filter 0.15s;
+}
+
+.see-more:hover,
+.see-more:focus-visible {
+    filter: brightness(1.15);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tilt-card,
+    .tilt-card:hover {
+        transform: none;
+    }
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;

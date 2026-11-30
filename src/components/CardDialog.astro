@@ -1,79 +1,82 @@
 ---
-import type { ThumbnailTier } from "../lib/thumbnail-card";
+import type { CardGroup } from "../lib/gallery-card";
 
 interface Props {
-    tiers: ThumbnailTier[];
+    groups: CardGroup[];
 }
 
-const { tiers } = Astro.props;
-const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
+const { groups } = Astro.props;
+const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
 ---
 
-<script type="application/json" id="thumbnail-data" set:html={tiersJson} />
+<script type="application/json" id="card-data" set:html={groupsJson} />
 
-<dialog class="thumbnail-dialog" data-thumbnail-dialog aria-labelledby="thumbnail-dialog-title">
+<dialog class="card-dialog" data-card-dialog aria-labelledby="card-dialog-title">
     <button class="close" type="button" data-close aria-label="Close">&times;</button>
     <div class="layout">
         <div class="video">
             <div class="shot">
                 <img class="glow" data-field="glow" src="" alt="" aria-hidden="true" />
-                <img class="image" data-field="image" src="" alt="" width="1280" height="720" />
+                <img class="image" data-field="image" src="" alt="" />
             </div>
-            <p class="stats" data-field="stats"></p>
             <div class="meta">
                 <img class="avatar" data-field="avatar" src="" alt="" width="88" height="88" />
-                <div>
-                    <a id="thumbnail-dialog-title" class="title" data-field="title" target="_blank" rel="noopener"></a>
+                <div class="heading">
+                    <a id="card-dialog-title" class="title" data-field="title" target="_blank" rel="noopener"></a>
                     <p class="channel" data-field="channel"></p>
+                </div>
+                <div class="actions">
+                    <p class="stats" data-field="stats"></p>
+                    <a class="see-more" data-field="gallery">See more</a>
                 </div>
             </div>
         </div>
-        <aside>
+        <aside data-field="aside">
             <section class="review" data-field="review">
                 <h2>Review</h2>
                 <blockquote data-field="quote"></blockquote>
                 <p class="reviewer" data-field="reviewer"></p>
             </section>
-            <h2 data-field="tier"></h2>
+            <h2 data-field="group"></h2>
             <div class="similar" data-field="similar"></div>
         </aside>
     </div>
 </dialog>
 
 <script>
-    import type { ThumbnailCard, ThumbnailTier } from "../lib/thumbnail-card";
+    import type { CardGroup, GalleryCard } from "../lib/gallery-card";
 
     const SIMILAR_COUNT_WITH_REVIEW = 4;
     const SIMILAR_COUNT_WITHOUT_REVIEW = 6;
     const MOTION_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const dialog = document.querySelector<HTMLDialogElement>("[data-thumbnail-dialog]");
-    const tiers = JSON.parse(document.getElementById("thumbnail-data")?.textContent ?? "[]") as ThumbnailTier[];
+    const dialog = document.querySelector<HTMLDialogElement>("[data-card-dialog]");
+    const groups = JSON.parse(document.getElementById("card-data")?.textContent ?? "[]") as CardGroup[];
 
     function getField<T extends HTMLElement>(name: string): T {
         const element = dialog?.querySelector<T>(`[data-field="${name}"]`);
         if (!element) {
-            throw new Error(`Thumbnail dialog is missing [data-field="${name}"]`);
+            throw new Error(`Card dialog is missing [data-field="${name}"]`);
         }
         return element;
     }
 
-    function getFollowingCards(tier: ThumbnailTier, index: number): { card: ThumbnailCard; index: number }[] {
-        const wanted = tier.items[index].review ? SIMILAR_COUNT_WITH_REVIEW : SIMILAR_COUNT_WITHOUT_REVIEW;
-        const count = Math.min(wanted, tier.items.length - 1);
+    function getFollowingCards(group: CardGroup, index: number): { card: GalleryCard; index: number }[] {
+        const wanted = group.items[index].review ? SIMILAR_COUNT_WITH_REVIEW : SIMILAR_COUNT_WITHOUT_REVIEW;
+        const count = Math.min(wanted, group.items.length - 1);
         return Array.from({ length: count }, (_, offset) => {
-            const followingIndex = (index + offset + 1) % tier.items.length;
-            return { card: tier.items[followingIndex], index: followingIndex };
+            const followingIndex = (index + offset + 1) % group.items.length;
+            return { card: group.items[followingIndex], index: followingIndex };
         });
     }
 
-    function renderSimilarButton(tierIndex: number, card: ThumbnailCard, index: number): HTMLButtonElement {
+    function renderSimilarButton(groupId: string, card: GalleryCard, index: number): HTMLButtonElement {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "similar-card";
-        button.dataset.thumbnailTier = String(tierIndex);
-        button.dataset.thumbnailIndex = String(index);
+        button.dataset.cardGroup = groupId;
+        button.dataset.cardIndex = String(index);
         button.setAttribute("aria-label", `Show ${card.title}`);
         const image = document.createElement("img");
         image.src = card.image;
@@ -83,11 +86,16 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         return button;
     }
 
-    function showThumbnail(tierIndex: number, index: number) {
-        const tier = tiers[tierIndex];
-        const card = tier?.items[index];
-        if (!card) {
-            return;
+    function findCard(trigger: HTMLElement) {
+        const group = groups.find((candidate) => candidate.id === trigger.dataset.cardGroup);
+        const index = Number(trigger.dataset.cardIndex);
+        return group?.items[index] && { group, index };
+    }
+
+    function showCard(group: CardGroup, index: number) {
+        const card = group.items[index];
+        if (dialog) {
+            dialog.dataset.shape = group.shape;
         }
         getField<HTMLImageElement>("image").src = card.image;
         getField<HTMLImageElement>("image").alt = card.title;
@@ -109,13 +117,21 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         avatar.src = card.channelAvatar ?? "";
         getField("channel").textContent = card.channelName ?? "";
 
+        const gallery = getField<HTMLAnchorElement>("gallery");
+        gallery.hidden = !group.galleryUrl;
+        gallery.href = group.galleryUrl ?? "";
+
         getField("review").hidden = !card.review;
         getField("quote").textContent = card.review ? `“${card.review.quote}”` : "";
         getField("reviewer").textContent = card.review ? `— ${card.review.name}` : "";
 
-        getField("tier").textContent = tier.label;
+        const followingCards = getFollowingCards(group, index);
+        const hasFollowingCards = followingCards.length > 0;
+        getField("aside").hidden = !card.review && !hasFollowingCards;
+        getField("group").hidden = !hasFollowingCards;
+        getField("group").textContent = group.label;
         getField("similar").replaceChildren(
-            ...getFollowingCards(tier, index).map((following) => renderSimilarButton(tierIndex, following.card, following.index)),
+            ...followingCards.map((following) => renderSimilarButton(group.id, following.card, following.index)),
         );
     }
 
@@ -171,13 +187,14 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
     }
 
     function getRevealTargets(): Element[] {
-        return [getField("stats"), getField("review"), getField("tier"), ...getField("similar").children].filter(
+        return [getField("stats"), getField("review"), getField("group"), ...getField("similar").children].filter(
             (element) => !(element as HTMLElement).hidden,
         );
     }
 
     function openFrom(trigger: HTMLElement) {
-        if (!dialog) {
+        const selection = findCard(trigger);
+        if (!dialog || !selection) {
             return;
         }
         const source = (trigger.querySelector("img") ?? trigger).getBoundingClientRect();
@@ -186,7 +203,7 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         if (isSwap && !prefersReducedMotion) {
             sendAway(image);
         }
-        showThumbnail(Number(trigger.dataset.thumbnailTier), Number(trigger.dataset.thumbnailIndex));
+        showCard(selection.group, selection.index);
         if (!isSwap) {
             dialog.showModal();
         }
@@ -199,7 +216,7 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         // The dialog scrolls on small screens; unclip it so the image can fly in from outside.
         dialog.style.overflow = "visible";
         flyFrom(source, image, isSwap ? 480 : 560).finished.then(() => dialog.style.removeProperty("overflow"));
-        getField("glow").animate([{ opacity: 0 }, { opacity: 0.75 }], { duration: 700, delay: 200, fill: "backwards" });
+        getField("glow").animate([{ opacity: 0 }, { opacity: 0.6 }], { duration: 700, delay: 400, fill: "backwards" });
         revealInSequence(getRevealTargets(), isSwap ? 80 : 180);
     }
 
@@ -223,7 +240,7 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
     }
 
     document.addEventListener("click", (event) => {
-        const trigger = (event.target as Element).closest<HTMLElement>("[data-thumbnail-tier]");
+        const trigger = (event.target as Element).closest<HTMLElement>("[data-card-group]");
         if (trigger) {
             openFrom(trigger);
         }
@@ -257,7 +274,7 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
 </script>
 
 <style>
-    .thumbnail-dialog {
+    .card-dialog {
         width: min(96vw, 1200px);
         max-height: 92vh;
         padding: clamp(1rem, 3vw, 2rem);
@@ -268,7 +285,7 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         overflow: auto;
     }
 
-    .thumbnail-dialog::backdrop {
+    .card-dialog::backdrop {
         background: rgb(0 0 0 / 0.8);
         backdrop-filter: blur(4px);
     }
@@ -277,8 +294,15 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         position: absolute;
         top: 0.5rem;
         right: 0.75rem;
+        z-index: 3;
+        display: grid;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        padding: 0;
         border: 0;
-        background: none;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 0.6);
         color: var(--text);
         font-size: 2rem;
         line-height: 1;
@@ -303,31 +327,64 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         border-radius: 12px;
     }
 
-    .glow {
-        position: absolute;
-        top: 8%;
-        left: 4%;
-        z-index: -1;
-        width: 92%;
-        height: 100%;
-        object-fit: cover;
-        filter: blur(28px) saturate(1.6);
-        opacity: 0.75;
+    [data-shape="portrait"] .shot {
+        width: fit-content;
+        margin-inline: auto;
     }
 
-    .stats {
-        margin: 0.6rem 0 0;
-        color: var(--muted);
-        font-family: var(--font-body);
-        font-weight: 600;
-        text-align: right;
+    [data-shape="portrait"] .image {
+        width: auto;
+        height: min(60vh, 620px);
+        aspect-ratio: 4 / 5;
+        object-fit: contain;
+    }
+
+    [data-shape="portrait"] .glow {
+        display: none;
+    }
+
+    .layout:has(> aside[hidden]) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .glow {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 12px;
+        filter: blur(18px) saturate(1.5);
+        transform: scale(0.97);
+        opacity: 0.6;
     }
 
     .meta {
         display: flex;
         align-items: center;
         gap: 1rem;
-        margin-top: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .heading {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.5rem;
+    }
+
+    .stats {
+        margin: 0;
+        color: var(--muted);
+        font-family: var(--font-body);
+        font-weight: 600;
+        white-space: nowrap;
     }
 
     .avatar {
@@ -410,9 +467,25 @@ const tiersJson = JSON.stringify(tiers).replaceAll("<", "\\u003c");
         border-radius: 8px;
     }
 
+    [data-shape="portrait"] .similar :global(.similar-card img) {
+        aspect-ratio: 4 / 5;
+        object-fit: contain;
+    }
+
     @media (width < 800px) {
         .layout {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .meta {
+            flex-wrap: wrap;
+        }
+
+        .actions {
+            flex: 1 0 100%;
+            flex-flow: row wrap;
+            align-items: center;
+            justify-content: space-between;
         }
     }
 

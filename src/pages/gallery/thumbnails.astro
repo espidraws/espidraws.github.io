@@ -1,0 +1,18 @@
+---
+import ContactBar from "../../components/ContactBar.astro";
+import Gallery from "../../components/Gallery.astro";
+import GalleryNav from "../../components/GalleryNav.astro";
+import Layout from "../../layouts/Layout.astro";
+import { loadSite, loadThumbnails } from "../../lib/portfolio";
+
+const site = await loadSite();
+const { galleryGroups } = await loadThumbnails();
+---
+
+<Layout title={`Thumbnail Gallery | ${site.name}`} description={`Every thumbnail by ${site.name}.`} image={site.avatar}>
+    <GalleryNav current="thumbnails" />
+    <main>
+        <Gallery title="Thumbnail Gallery" groups={galleryGroups} />
+    </main>
+    <ContactBar contactUrl={site.contactUrl} />
+</Layout>
