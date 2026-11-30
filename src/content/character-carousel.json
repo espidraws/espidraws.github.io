@@ -4,6 +4,21 @@
       "sketch": "/uploads/characters/sketch.webp",
       "flat": "/uploads/characters/flat.webp",
       "rendered": "/uploads/characters/rendered.webp"
+    },
+    {
+      "sketch": "/uploads/characters/11sketch.webp",
+      "flat": "/uploads/characters/11flats-1.webp",
+      "rendered": "/uploads/characters/11render.webp"
+    },
+    {
+      "sketch": "/uploads/characters/1sketch.webp",
+      "flat": "/uploads/characters/1flats.webp",
+      "rendered": "/uploads/characters/1render.webp"
+    },
+    {
+      "sketch": "/uploads/characters/111sketch.webp",
+      "flat": "/uploads/characters/111flats.webp",
+      "rendered": "/uploads/characters/111render.webp"
     }
   ]
 }
