@@ -1,0 +1,9 @@
+{
+  "characters": [
+    {
+      "sketch": "/uploads/characters/sketch.webp",
+      "flat": "/uploads/characters/flat.webp",
+      "rendered": "/uploads/characters/rendered.webp"
+    }
+  ]
+}

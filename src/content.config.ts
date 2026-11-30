@@ -1,7 +1,7 @@
 import { defineCollection } from "astro:content";
 import { file } from "astro/loaders";
 import { z } from "astro/zod";
-import { CHARACTER_TYPES, THUMBNAIL_TYPES } from "./lib/artwork-types";
+import { THUMBNAIL_TYPES } from "./lib/artwork-types";
 
 // A cleared field may be saved by the CMS as null or "", which must not break the build.
 const optionalText = z
@@ -28,7 +28,6 @@ const link = z.object({
 });
 
 const thumbnailType = z.enum(THUMBNAIL_TYPES);
-const characterType = z.enum(CHARACTER_TYPES);
 
 const carouselThumbnail = z.object({
     title: optionalText,
@@ -116,11 +115,27 @@ const thumbnailGallery = defineCollection({
     }),
 });
 
-const characters = defineCollection({
-    loader: loadWholeFile("src/content/characters.json"),
+const characterCarousel = defineCollection({
+    loader: loadWholeFile("src/content/character-carousel.json"),
     schema: z.object({
         content: z.object({
-            items: listOf(z.object({ image: z.string(), type: characterType })),
+            characters: listOf(
+                z.object({
+                    name: optionalText,
+                    sketch: z.string(),
+                    flat: z.string(),
+                    rendered: z.string(),
+                }),
+            ),
+        }),
+    }),
+});
+
+const characterGallery = defineCollection({
+    loader: loadWholeFile("src/content/character-gallery.json"),
+    schema: z.object({
+        content: z.object({
+            items: listOf(z.object({ image: z.string(), title: optionalText })),
         }),
     }),
 });
@@ -157,4 +172,4 @@ const terms = defineCollection({
     }),
 });
 
-export const collections = { site, pricing, thumbnailCarousels, thumbnailGallery, characters, reviews, terms };
+export const collections = { site, pricing, thumbnailCarousels, thumbnailGallery, characterCarousel, characterGallery, reviews, terms };

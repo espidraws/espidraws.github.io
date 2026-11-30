@@ -10,7 +10,7 @@ import TotalViews from "../components/TotalViews.astro";
 import Layout from "../layouts/Layout.astro";
 import {
     CHARACTER_GALLERY_URL,
-    loadCharacters,
+    loadCharacterStyles,
     loadPricing,
     loadSite,
     loadTerms,
@@ -23,7 +23,7 @@ const site = await loadSite();
 const pricing = await loadPricing();
 const terms = await loadTerms();
 const thumbnails = await loadThumbnails();
-const characters = await loadCharacters();
+const characters = await loadCharacterStyles();
 
 const dialogGroups = [
     ...thumbnails.tiers.map(({ group }) => ({ ...group, galleryUrl: THUMBNAIL_GALLERY_URL })),

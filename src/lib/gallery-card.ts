@@ -12,7 +12,7 @@ export interface GalleryCard {
 export interface CardGroup {
     id: string;
     label: string;
-    shape: "landscape" | "portrait";
+    shape: "landscape" | "portrait" | "free";
     items: GalleryCard[];
     galleryUrl?: string;
 }

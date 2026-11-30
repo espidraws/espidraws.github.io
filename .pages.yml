@@ -192,38 +192,73 @@ content:
                 - { value: two, label: Two characters }
                 - { value: three, label: Three or more characters }
 
-  - name: characters
-    label: Character gallery
+  - name: characterCarousel
+    label: Character carousel
     icon: User
     type: file
-    path: src/content/characters.json
+    path: src/content/character-carousel.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: characters
+        label: Characters
+        description: Each character needs its three versions. The three columns of the main page change together. Use portrait 4:5 images with the same size and pose; a transparent background works best.
+        type: object
+        list:
+          collapsible:
+            summary: "{index}. {name}"
+        fields:
+          - name: name
+            label: Name
+            description: Optional.
+            type: string
+          - name: sketch
+            label: Sketch
+            type: image
+            required: true
+            options:
+              media: characters
+          - name: flat
+            label: Flat
+            type: image
+            required: true
+            options:
+              media: characters
+          - name: rendered
+            label: Rendered
+            type: image
+            required: true
+            options:
+              media: characters
+
+  - name: characterGallery
+    label: Character gallery
+    icon: Image02
+    type: file
+    path: src/content/character-gallery.json
     format: json
     operations:
       delete: false
     fields:
       - name: items
-        label: Characters
-        description: Shown in the carousel of their type and in the full gallery.
+        label: Images
+        description: Upload anything, in any size and order. Only these images are shown in the full character gallery.
         type: object
         list:
           collapsible:
-            summary: "{index}. {type}"
+            summary: "{index}. {title}"
         fields:
           - name: image
-            label: Character (portrait 4:5, transparent background works best)
+            label: Image
             type: image
             required: true
             options:
               media: characters
-          - name: type
-            label: Type
-            type: select
-            required: true
-            options:
-              values:
-                - { value: sketch, label: Sketch }
-                - { value: flat, label: Flat }
-                - { value: rendered, label: Rendered }
+          - name: title
+            label: Title
+            description: Optional.
+            type: string
 
   - name: reviews
     label: Client reviews

@@ -19,7 +19,7 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
                 <img class="glow" data-field="glow" src="" alt="" aria-hidden="true" />
                 <img class="image" data-field="image" src="" alt="" />
             </div>
-            <div class="meta">
+            <div class="meta" data-field="meta">
                 <img class="avatar" data-field="avatar" src="" alt="" width="88" height="88" />
                 <div class="heading">
                     <a id="card-dialog-title" class="title" data-field="title" target="_blank" rel="noopener"></a>
@@ -63,6 +63,9 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
     }
 
     function getFollowingCards(group: CardGroup, index: number): { card: GalleryCard; index: number }[] {
+        if (group.shape === "free") {
+            return [];
+        }
         const wanted = group.items[index].review ? SIMILAR_COUNT_WITH_REVIEW : SIMILAR_COUNT_WITHOUT_REVIEW;
         const count = Math.min(wanted, group.items.length - 1);
         return Array.from({ length: count }, (_, offset) => {
@@ -117,6 +120,8 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
         avatar.src = card.channelAvatar ?? "";
         getField("channel").textContent = card.channelName ?? "";
 
+        getField("meta").hidden = !card.title;
+
         const gallery = getField<HTMLAnchorElement>("gallery");
         gallery.hidden = !group.galleryUrl;
         gallery.href = group.galleryUrl ?? "";
@@ -133,6 +138,20 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
         getField("similar").replaceChildren(
             ...followingCards.map((following) => renderSimilarButton(group.id, following.card, following.index)),
         );
+    }
+
+    // A cropped image starts at its uncropped bounds, so it does not stretch while it flies.
+    function getUncroppedBounds(image: HTMLImageElement): DOMRect {
+        const bounds = image.getBoundingClientRect();
+        const { objectFit, objectPosition } = getComputedStyle(image);
+        if (objectFit !== "cover" || image.naturalHeight === 0) {
+            return bounds;
+        }
+        const scale = Math.max(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        const [x, y] = objectPosition.split(" ").map((position) => parseFloat(position) / 100);
+        return new DOMRect(bounds.left + (bounds.width - width) * x, bounds.top + (bounds.height - height) * y, width, height);
     }
 
     function flyFrom(source: DOMRect, target: HTMLElement, duration: number): Animation {
@@ -197,11 +216,15 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
         if (!dialog || !selection) {
             return;
         }
-        const source = (trigger.querySelector("img") ?? trigger).getBoundingClientRect();
+        const sourceImage = trigger.querySelector("img");
+        const source = sourceImage ? getUncroppedBounds(sourceImage) : trigger.getBoundingClientRect();
         const image = getField<HTMLImageElement>("image");
         const isSwap = dialog.open;
         if (isSwap && !prefersReducedMotion) {
             sendAway(image);
+        }
+        if (sourceImage && sourceImage.naturalHeight > 0) {
+            dialog.style.setProperty("--image-ratio", String(sourceImage.naturalWidth / sourceImage.naturalHeight));
         }
         showCard(selection.group, selection.index);
         if (!isSwap) {
@@ -339,7 +362,22 @@ const groupsJson = JSON.stringify(groups).replaceAll("<", "\\u003c");
         object-fit: contain;
     }
 
-    [data-shape="portrait"] .glow {
+    [data-shape="free"] {
+        width: fit-content;
+        max-width: 96vw;
+        padding: 0.75rem;
+    }
+
+    [data-shape="free"] .shot {
+        width: min(92vw - 1.5rem, calc(76vh * var(--image-ratio, 1)));
+    }
+
+    [data-shape="free"] .image {
+        aspect-ratio: var(--image-ratio, 1);
+    }
+
+    [data-shape="portrait"] .glow,
+    [data-shape="free"] .glow {
         display: none;
     }
 

@@ -15,13 +15,12 @@ const { title, groups } = Astro.props;
 {groups.map((group) => (
     <section>
         <h3>{group.label} <span class="count">({group.items.length})</span></h3>
-        <div class:list={["grid", group.shape]} data-glow-grid="gallery">
+        <div class="grid" data-glow-grid="gallery">
             {group.items.map((card, index) => (
                 <button
-                    class:list={["card", "tilt-card", { "glow-card": group.shape === "landscape" }]}
+                    class="card glow-card tilt-card"
                     type="button"
                     data-tilt
-                    data-max-tilt={group.shape === "portrait" ? 40 : undefined}
                     data-card-group={group.id}
                     data-card-index={index}
                     aria-label={`Open details: ${card.title}`}
@@ -62,11 +61,6 @@ const { title, groups } = Astro.props;
         gap: 1.25rem;
     }
 
-    .grid.portrait {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 260px));
-        justify-content: center;
-    }
-
     .card {
         --glow-border: 3px;
 
@@ -82,10 +76,5 @@ const { title, groups } = Astro.props;
         aspect-ratio: 16 / 9;
         border-radius: 10px;
         object-fit: cover;
-    }
-
-    .portrait .card img {
-        aspect-ratio: 4 / 5;
-        object-fit: contain;
     }
 </style>

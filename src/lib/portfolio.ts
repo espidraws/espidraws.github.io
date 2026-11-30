@@ -1,6 +1,7 @@
 import { getEntry, type CollectionEntry } from "astro:content";
 import { CHARACTER_TYPES, THUMBNAIL_TYPES } from "./artwork-types";
 import type { CardGroup, GalleryCard } from "./gallery-card";
+import { getImageRatio } from "./image-ratio";
 import { withBase } from "./url";
 import { formatCount, getVideoId, loadYouTubeStats, type YouTubeStats } from "./youtube";
 
@@ -105,19 +106,31 @@ export async function loadThumbnails() {
     };
 }
 
-export async function loadCharacters() {
+export async function loadCharacterStyles() {
     const pricing = await loadPricing();
-    const characters = requireEntry(await getEntry("characters", "main")).data.content.items;
+    const { characters } = requireEntry(await getEntry("characterCarousel", "main")).data.content;
     return CHARACTER_TYPES.map((type) => {
         const { label, head, half, full } = pricing.characters[type];
         const group: CardGroup = {
             id: `characters-${type}`,
             label,
             shape: "portrait",
-            items: characters
-                .filter((character) => character.type === type)
-                .map((character) => ({ title: `${label} character`, image: withBase(character.image) })),
+            items: characters.map((character) => ({
+                title: character.name ? `${character.name} (${label})` : `${label} character`,
+                image: withBase(character[type]),
+            })),
         };
         return { prices: { head, half, full }, group };
     });
+}
+
+export async function loadCharacterGallery() {
+    const { items } = requireEntry(await getEntry("characterGallery", "main")).data.content;
+    const group: CardGroup = {
+        id: "characters-gallery",
+        label: "Characters",
+        shape: "free",
+        items: items.map((item) => ({ title: item.title ?? "", image: withBase(item.image) })),
+    };
+    return { group, ratios: await Promise.all(items.map((item) => getImageRatio(item.image))) };
 }

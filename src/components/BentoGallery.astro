@@ -1,0 +1,107 @@
+---
+import { packTiles, toGridArea } from "../lib/bento";
+import type { CardGroup } from "../lib/gallery-card";
+import CardDialog from "./CardDialog.astro";
+import SectionTitle from "./SectionTitle.astro";
+
+interface Props {
+    title: string;
+    group: CardGroup;
+    ratios: number[];
+}
+
+const { title, group, ratios } = Astro.props;
+const wideTiles = packTiles(ratios, 4);
+const narrowTiles = packTiles(ratios, 2);
+---
+
+<SectionTitle title={title} />
+<div class="bento">
+    {group.items.map((card, index) => (
+        <button
+            class="tile"
+            type="button"
+            style={`--wide: ${toGridArea(wideTiles[index])}; --narrow: ${toGridArea(narrowTiles[index])}`}
+            data-card-group={group.id}
+            data-card-index={index}
+            aria-label={`Zoom in: ${card.title || "character art"}`}
+        >
+            <img src={card.image} alt={card.title || "Character art"} loading={index < 4 ? "eager" : "lazy"} decoding="async" />
+            {card.title && <span class="label">{card.title}</span>}
+        </button>
+    ))}
+</div>
+<CardDialog groups={[group]} />
+
+<style>
+    .bento {
+        --gap: 7px;
+        --width: min(100vw - 3rem, 1700px);
+        --column: calc(var(--width) / 4);
+
+        position: relative;
+        left: 50%;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-auto-rows: calc(var(--column) * 0.68);
+        gap: var(--gap);
+        width: var(--width);
+        margin-top: 2rem;
+        translate: -50%;
+    }
+
+    .tile {
+        position: relative;
+        grid-area: var(--wide);
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 0.05);
+        color: var(--text);
+        overflow: hidden;
+        cursor: zoom-in;
+    }
+
+    .tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 20%;
+        transition: scale 0.4s ease-out, filter 0.4s ease-out;
+    }
+
+    .tile:hover img,
+    .tile:focus-visible img {
+        scale: 1.04;
+        filter: brightness(0.55);
+    }
+
+    .label {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 3rem 1.5rem 1.5rem;
+        background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+        font-family: var(--font-display);
+        font-size: clamp(1rem, 2vw, 1.7rem);
+        font-weight: 900;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    @media (width < 800px) {
+        .bento {
+            --width: calc(100vw - 2rem);
+            --column: calc(var(--width) / 2);
+
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tile {
+            grid-area: var(--narrow);
+        }
+
+        .label {
+            padding: 2rem 0.8rem 0.8rem;
+        }
+    }
+</style>

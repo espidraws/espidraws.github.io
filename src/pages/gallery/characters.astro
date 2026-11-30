@@ -1,19 +1,18 @@
 ---
+import BentoGallery from "../../components/BentoGallery.astro";
 import ContactBar from "../../components/ContactBar.astro";
-import Gallery from "../../components/Gallery.astro";
 import GalleryNav from "../../components/GalleryNav.astro";
 import Layout from "../../layouts/Layout.astro";
-import { loadCharacters, loadSite } from "../../lib/portfolio";
+import { loadCharacterGallery, loadSite } from "../../lib/portfolio";
 
 const site = await loadSite();
-const styles = await loadCharacters();
-const groups = styles.map((style) => style.group).filter((group) => group.items.length > 0);
+const { group, ratios } = await loadCharacterGallery();
 ---
 
 <Layout title={`Character Gallery | ${site.name}`} description={`Every character by ${site.name}.`} image={site.avatar}>
     <GalleryNav current="characters" />
     <main>
-        <Gallery title="Character Gallery" groups={groups} />
+        <BentoGallery title="Character Gallery" group={group} ratios={ratios} />
     </main>
     <ContactBar contactUrl={site.contactUrl} />
 </Layout>

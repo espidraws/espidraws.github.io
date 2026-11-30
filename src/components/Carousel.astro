@@ -58,23 +58,24 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
         glow.animate([{ opacity: 0 }, { opacity: 0.7 }], { duration: 700, easing: "ease-out" });
     }
 
-    document.querySelectorAll<HTMLElement>("[data-carousel-frame]").forEach((frame) => {
+    function createSwiper(frame: HTMLElement, isLeader: boolean): Swiper {
         const carousel = frame.querySelector<HTMLElement>(".carousel");
         const glow = frame.querySelector<HTMLImageElement>("[data-carousel-glow]");
         if (!carousel) {
-            return;
+            throw new Error("Carousel frame is missing its .carousel element");
         }
-        new Swiper(carousel, {
+        trackTilt(frame);
+        return new Swiper(carousel, {
             modules: [Autoplay, EffectCreative, Keyboard, Navigation, Pagination],
             rewind: true,
             speed: prefersReducedMotion ? 0 : 650,
             effect: "creative",
             creativeEffect: {
-                prev: { shadow: true, translate: ["-25%", 0, -400], rotate: [0, 18, 0], opacity: 0 },
+                prev: { shadow: glow !== null, translate: ["-25%", 0, -400], rotate: [0, 18, 0], opacity: 0 },
                 next: { translate: ["100%", 0, 0] },
             },
-            autoplay: { delay: 4000, pauseOnMouseEnter: true },
-            keyboard: { onlyInViewport: true },
+            autoplay: isLeader && { delay: 4000, pauseOnMouseEnter: true },
+            keyboard: { enabled: isLeader, onlyInViewport: true },
             navigation: {
                 prevEl: carousel.querySelector<HTMLElement>(".swiper-button-prev"),
                 nextEl: carousel.querySelector<HTMLElement>(".swiper-button-next"),
@@ -82,8 +83,29 @@ const maxTilt = group.shape === "portrait" ? 40 : undefined;
             pagination: { el: carousel.querySelector<HTMLElement>(".swiper-pagination"), type: "fraction" },
             on: glow ? { slideChange: (swiper) => updateGlow(glow, swiper) } : {},
         });
-        trackTilt(frame);
+    }
+
+    // Only the leader reacts to the keyboard and autoplay; otherwise each carousel would advance all the others.
+    function syncCarousels(container: HTMLElement) {
+        const frames = [...container.querySelectorAll<HTMLElement>("[data-carousel-frame]")];
+        const swipers = frames.map((frame, position) => createSwiper(frame, position === 0));
+        swipers.forEach((swiper) => {
+            swiper.on("slideChange", () => {
+                swipers
+                    .filter((other) => other.activeIndex !== swiper.activeIndex)
+                    .forEach((other) => other.slideTo(swiper.activeIndex));
+            });
+        });
+        container.addEventListener("pointerenter", () => swipers[0]?.autoplay.stop());
+        container.addEventListener("pointerleave", () => swipers[0]?.autoplay.start());
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-carousel-frame]").forEach((frame) => {
+        if (!frame.closest("[data-carousel-sync]")) {
+            createSwiper(frame, true);
+        }
     });
+    document.querySelectorAll<HTMLElement>("[data-carousel-sync]").forEach(syncCarousels);
 </script>
 
 <style>
