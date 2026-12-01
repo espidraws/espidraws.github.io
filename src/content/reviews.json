@@ -22,13 +22,6 @@
       "subscribers": "1.5k"
     },
     {
-      "name": "Bocchie",
-      "channel": "https://www.youtube.com/channel/UCjpkPN_YxbjYX7FtWc_LrKA",
-      "quote": "Espi was a joy to work with! He was very attentive to small details that I requested on the thumbnails and was very responsive throughout the entire process. Extremely satisfied with the final products and looking forward to working with him again!",
-      "avatar": "/uploads/reviews/bocchie.webp",
-      "subscribers": "2.5k"
-    },
-    {
       "name": "Cush",
       "channel": "https://www.youtube.com/channel/UCwAewscsSPqoK-DXuAeXj0w",
       "quote": "Super fast turnaround, and gave me what I asked for, for a good price!",
@@ -43,11 +36,11 @@
       "subscribers": "10k"
     },
     {
-      "name": "Psyauku reviews",
-      "channel": "https://www.youtube.com/channel/UC1ncVAR9-4gCpEzzd2T0nCg",
-      "quote": "10/10 WOULD RECOMMEND, QUICK AND FAST RETURN TIMES",
-      "avatar": "/uploads/reviews/psyauku.webp",
-      "subscribers": "1k"
+      "name": "Indago",
+      "channel": "https://www.youtube.com/channel/UCwdeczmRe3xEF-7s6tjVSlA",
+      "quote": "Got the thumbnail done in an extremely timely fashion. Turned out amazing too! genuinely cant recommend enough",
+      "avatar": "/uploads/reviews/indago.webp",
+      "subscribers": "10k"
     },
     {
       "name": "Vizery",
@@ -57,11 +50,11 @@
       "subscribers": "10k"
     },
     {
-      "name": "Indago",
-      "channel": "https://www.youtube.com/channel/UCwdeczmRe3xEF-7s6tjVSlA",
-      "quote": "Got the thumbnail done in an extremely timely fashion. Turned out amazing too! genuinely cant recommend enough",
-      "avatar": "/uploads/reviews/indago.webp",
-      "subscribers": "10k"
+      "name": "Psyauku reviews",
+      "channel": "https://www.youtube.com/channel/UC1ncVAR9-4gCpEzzd2T0nCg",
+      "quote": "10/10 WOULD RECOMMEND, QUICK AND FAST RETURN TIMES",
+      "avatar": "/uploads/reviews/psyauku.webp",
+      "subscribers": "1k"
     },
     {
       "name": "Psyauku",
@@ -76,6 +69,13 @@
       "quote": "Got the Word Done Very Fast. Did so WHILE SICK, so props to them. And overall chill dude and amazing artist.",
       "avatar": "/uploads/reviews/kalixco.webp",
       "subscribers": "126"
+    },
+    {
+      "name": "Bocchie",
+      "channel": "https://www.youtube.com/channel/UCjpkPN_YxbjYX7FtWc_LrKA",
+      "quote": "Espi was a joy to work with! He was very attentive to small details that I requested on the thumbnails and was very responsive throughout the entire process. Extremely satisfied with the final products and looking forward to working with him again!",
+      "avatar": "/uploads/reviews/bocchie.webp",
+      "subscribers": "2.5k"
     },
     {
       "name": "Espi",
