@@ -123,6 +123,10 @@
   ],
   "two": [
     {
+      "title": "We Combined Zelda And Kingdom Hearts",
+      "video": "https://youtu.be/88dOpJgdnq0?si=czMn_8EhIRq7DcgS"
+    },
+    {
       "title": "Can I build a MECH to Defeat the GUN DEVIL?!? (Animal Company VR)",
       "video": "https://youtu.be/HxQJOoQZr5U",
       "image": "/uploads/thumbnails/mech-vs-gun-boss.jpg",
@@ -277,24 +281,24 @@
       "video": "https://youtu.be/FJ5lZXwMhX0",
       "image": "/uploads/thumbnails/ghast-nether-ep2.jpg",
       "channel": "https://www.youtube.com/channel/UCvtEaHOPzPvB3jejCC2NUnA"
-    },
-    {
-      "title": "We Combined Zelda And Kingdom Hearts",
-      "video": "https://youtu.be/88dOpJgdnq0?si=czMn_8EhIRq7DcgS"
     }
   ],
   "three": [
     {
-      "title": "Can I build a MECH to Defeat EVERY BOSS in Animal Company?!?",
-      "video": "https://youtu.be/A6a1ZUa_A7k",
-      "image": "/uploads/thumbnails/defeating-every-boss-in-a-mech.jpg",
-      "channel": "https://www.youtube.com/channel/UCZku1EXZ9DsjpBoI13lMyRQ"
+      "title": "Silksong But If I Die I Draw YURI (AGAIN...)",
+      "video": "https://youtu.be/amVePDe8hBU?si=7gCzGo0a9oAN3jlA"
     },
     {
       "title": "I Added Squid Game to Mario 64",
       "video": "https://youtu.be/J5bEQgASJOs",
       "image": "/uploads/thumbnails/drenchy-squid-game.jpg",
       "channel": "https://www.youtube.com/channel/UCwwequSvXMC1omD1or0QSNw"
+    },
+    {
+      "title": "Can I build a MECH to Defeat EVERY BOSS in Animal Company?!?",
+      "video": "https://youtu.be/A6a1ZUa_A7k",
+      "image": "/uploads/thumbnails/defeating-every-boss-in-a-mech.jpg",
+      "channel": "https://www.youtube.com/channel/UCZku1EXZ9DsjpBoI13lMyRQ"
     },
     {
       "title": "Can I beat EVERY ZOMBIE BOSS From a BRAND NEW ACCOUNT?!? (Zombonk VR)",
@@ -377,10 +381,6 @@
     {
       "video": "https://youtu.be/8plNRVpL9QU",
       "image": "/uploads/thumbnails/minecraft-ep-1.jpg"
-    },
-    {
-      "title": "Silksong But If I Die I Draw YURI (AGAIN...)",
-      "video": "https://youtu.be/amVePDe8hBU?si=7gCzGo0a9oAN3jlA"
     }
   ]
 }
