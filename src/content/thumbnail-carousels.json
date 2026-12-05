@@ -155,12 +155,6 @@
       "channel": "https://www.youtube.com/channel/UCwAewscsSPqoK-DXuAeXj0w"
     },
     {
-      "title": "Silksong But Every Time I Die I Draw YURI",
-      "video": "https://youtu.be/Lae_Z7pW8sw",
-      "image": "/uploads/thumbnails/silksong-but-every-time-i-die-i-draw-yuri.jpg",
-      "channel": "https://www.youtube.com/channel/UCeJCHkcm3oJpmeEc-1kXqWw"
-    },
-    {
       "title": "I Made Pokemon Guess Who For Gen 3!",
       "video": "https://youtu.be/QazGjM7MHZA",
       "image": "/uploads/thumbnails/guess-who-groudon-and-kyogre.jpg",
@@ -385,6 +379,10 @@
     {
       "video": "https://youtu.be/8plNRVpL9QU",
       "image": "/uploads/thumbnails/minecraft-ep-1.jpg"
+    },
+    {
+      "title": "Silksong But Every Time I Die I Draw YURI",
+      "video": "https://youtu.be/Lae_Z7pW8sw"
     }
   ]
 }
